@@ -1,0 +1,64 @@
+# Ruff config — see Agent.md §6.2
+# Run:  uv run ruff check . && uv run ruff format .
+
+target-version = "py312"
+line-length = 100
+src = ["src", "tests"]
+extend-exclude = [".venv", "vendor", "examples"]
+
+[lint]
+select = [
+    "E",     # pycodestyle errors
+    "F",     # pyflakes
+    "W",     # pycodestyle warnings
+    "I",     # isort
+    "N",     # pep8-naming
+    "UP",    # pyupgrade
+    "B",     # bugbear
+    "SIM",   # simplify
+    "ASYNC", # async correctness
+    "ANN",   # type annotations (public APIs)
+    "RUF",   # ruff-specific
+    "S",     # bandit (security)
+    "PL",    # pylint subset
+    "TID",   # tidy imports
+    "PT",    # pytest style
+    "T20",   # disallow print() outside CLI
+    "PTH",   # use pathlib
+    "ERA",   # commented-out code detection
+]
+ignore = [
+    "ANN401",  # allow `Any` at JSON boundaries (must be annotated explicitly)
+    "PLR0913", # too-many-arguments — pydantic models legitimately have many
+    "S101",    # assert — fine in our own code, disabled in tests below anyway
+    "E501",    # line-length handled by formatter; lint complaints are noise
+]
+
+[lint.per-file-ignores]
+"tests/**" = [
+    "S101",    # asserts ok
+    "ANN",     # tests don't need full annotations
+    "PLR2004", # magic numbers ok in tests
+    "S105",    # hardcoded "passwords" (test fixtures) ok
+    "S106",
+    "S311",    # random.* for test data ok
+    "PLC0415", # in-function imports OK in tests (we deliberately test import isolation)
+]
+"src/connected_shorts/cli/**" = [
+    "T201",    # print() ok — CLI outputs JSON to stdout per SKILL.md contract
+]
+"scripts/**" = [
+    "T201",
+]
+
+[lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[lint.isort]
+known-first-party = ["connected_shorts"]
+combine-as-imports = true
+
+[format]
+quote-style = "double"
+indent-style = "space"
+docstring-code-format = true

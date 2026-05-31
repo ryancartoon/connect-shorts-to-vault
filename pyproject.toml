@@ -1,0 +1,193 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  connected-shorts — pyproject.toml
+#
+#  This is an OpenClaw Skill, packaged as a standard Python project so it can
+#  be developed, tested, and distributed with uv.
+#
+#  Single source of truth for:
+#    - dependencies (see Agent.md §5.1)
+#    - lint / format (ruff)
+#    - type-checking (mypy)
+#    - tests (pytest)
+#    - script entrypoints (used by SKILL.md)
+#
+#  Do NOT add a setup.py / setup.cfg / requirements*.txt.
+#  Do NOT switch the build backend without an ADR.
+# ─────────────────────────────────────────────────────────────────────────────
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+
+# ── Project metadata (PEP 621) ───────────────────────────────────────────────
+
+[project]
+name = "connected-shorts"
+version = "0.1.0"
+description = "OpenClaw Skill: short-video URL → audio → transcript → Obsidian knowledge note."
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+license = { text = "MIT" }
+authors = [{ name = "Ryan" }]
+keywords = ["openclaw", "skill", "asr", "obsidian", "knowledge-base", "douyin"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: End Users/Desktop",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Multimedia :: Sound/Audio :: Speech",
+    "Topic :: Text Processing :: Markup :: Markdown",
+    "Typing :: Typed",
+]
+
+# Runtime deps. Keep this list minimal — every addition must be justified
+# against Agent.md §0.1 "do not introduce" list.
+dependencies = [
+    # ── Core ─────────────────────────────────────────────────────────────
+    "pydantic>=2.7,<3.0",
+    "pydantic-settings>=2.2,<3.0",
+    "structlog>=24.1,<26.0",
+    "typer>=0.12,<1.0",
+    "jinja2>=3.1,<4.0",
+    # ── Infrastructure ───────────────────────────────────────────────────
+    "httpx>=0.27,<1.0",            # OpenAI-compat ASR + generic HTTP
+    "dashscope>=1.20,<2.0",        # Alibaba Qwen ASR (qwen3-asr-flash); see Agent.md §6.6.5
+    # NOTE: ffmpeg / yt-dlp / douyin-downloader are external binaries,
+    # NOT Python deps. Resolved at runtime via PATH or config.toml.
+    # See Agent.md §6.6.4.
+]
+
+[project.optional-dependencies]
+# `uv sync --extra local-asr` to enable on-device whisper (Phase 2).
+local-asr = [
+    "faster-whisper>=1.0,<2.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/ryan/connected-shorts"
+
+# Each script becomes a console entry point. SKILL.md invokes them via
+# `uv run cshorts-<name>` so OpenClaw doesn't need to know our package layout.
+[project.scripts]
+cshorts-ingest      = "connected_shorts.cli.ingest:app"
+cshorts-write-note  = "connected_shorts.cli.write_note:app"
+cshorts-reindex     = "connected_shorts.cli.reindex:app"
+cshorts-doctor      = "connected_shorts.cli.doctor:app"
+
+
+# ── uv-specific config ───────────────────────────────────────────────────────
+
+[tool.uv]
+# (reserved for future uv-only settings, e.g. index URLs)
+
+
+# ── Dev dependency group (PEP 735) ───────────────────────────────────────────
+# `uv sync` installs these by default; `uv sync --no-dev` skips.
+
+[dependency-groups]
+dev = [
+    # ── Test ─────────────────────────────────────────────────────────────
+    "pytest>=8.2,<9.0",
+    "pytest-asyncio>=0.23,<2.0",
+    "pytest-cov>=5.0,<7.0",
+    "pytest-mock>=3.14,<4.0",
+    "respx>=0.21,<1.0",            # httpx mocking
+    # ── Lint / format / typing ───────────────────────────────────────────
+    "ruff>=0.6,<1.0",
+    "mypy>=1.11,<2.0",
+    "types-jinja2>=2.11",
+    # ── Misc ─────────────────────────────────────────────────────────────
+    "ipython>=8.26,<10.0",         # for interactive debugging
+]
+
+
+# ── Hatch build config ───────────────────────────────────────────────────────
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/connected_shorts"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "src/connected_shorts",
+    "templates",
+    "examples",
+    "SKILL.md",
+    "Agent.md",
+    "README.md",
+    "pyproject.toml",
+]
+
+
+# ── pytest ───────────────────────────────────────────────────────────────────
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+addopts = [
+    "-ra",
+    "--strict-markers",
+    "--strict-config",
+    "--showlocals",
+    "-m", "not integration",       # integration tests opt-in: pytest -m integration
+]
+asyncio_mode = "auto"
+markers = [
+    "integration: real network / real binaries; skipped by default",
+    "slow: long-running tests",
+]
+filterwarnings = [
+    "error",
+    # dashscope SDK emits some DeprecationWarnings we can't control
+    "ignore::DeprecationWarning:dashscope.*",
+]
+
+
+# ── Coverage ─────────────────────────────────────────────────────────────────
+
+[tool.coverage.run]
+source = ["src/connected_shorts"]
+branch = true
+omit = ["src/connected_shorts/cli/*"]   # CLI is thin shell; covered by integration
+
+[tool.coverage.report]
+exclude_also = [
+    "raise NotImplementedError",
+    "if TYPE_CHECKING:",
+    "@(typing\\.)?overload",
+    "\\.\\.\\.",
+]
+show_missing = true
+skip_covered = false
+
+
+# ── mypy ─────────────────────────────────────────────────────────────────────
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unreachable = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+show_error_codes = true
+pretty = true
+files = ["src/connected_shorts"]
+
+# Per-package overrides — see Agent.md §6.1
+[[tool.mypy.overrides]]
+module = "connected_shorts.infra.*"
+# infra layer touches a lot of untyped third-party surface area
+strict_optional = false
+
+[[tool.mypy.overrides]]
+module = "dashscope.*"
+# Dashscope SDK ships without py.typed
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "tests.*"
+disallow_untyped_defs = false
+disallow_incomplete_defs = false

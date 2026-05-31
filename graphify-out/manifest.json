@@ -1,0 +1,282 @@
+{
+  "/Users/ryan/codes/connected-shorts/.graphify_detect.json": {
+    "mtime": 1779851494.4451637,
+    "ast_hash": "298d488d7ec6fd93b0a8a5e4079d6440",
+    "semantic_hash": "298d488d7ec6fd93b0a8a5e4079d6440"
+  },
+  "/Users/ryan/codes/connected-shorts/tests/conftest.py": {
+    "mtime": 1779849736.2116663,
+    "ast_hash": "68af04c20cab2a17f9d12b842ba724ec",
+    "semantic_hash": "68af04c20cab2a17f9d12b842ba724ec"
+  },
+  "/Users/ryan/codes/connected-shorts/tests/__init__.py": {
+    "mtime": 1779801756.8575163,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "/Users/ryan/codes/connected-shorts/tests/infra/test_downloader_contract.py": {
+    "mtime": 1779849736.211643,
+    "ast_hash": "f10b675b6e713846a5f3cab33025f03f",
+    "semantic_hash": "f10b675b6e713846a5f3cab33025f03f"
+  },
+  "/Users/ryan/codes/connected-shorts/tests/infra/__init__.py": {
+    "mtime": 1779801756.8795161,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "/Users/ryan/codes/connected-shorts/tests/app/__init__.py": {
+    "mtime": 1779801756.8731127,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "/Users/ryan/codes/connected-shorts/tests/app/test_ingest_url.py": {
+    "mtime": 1779849883.737906,
+    "ast_hash": "ccdb0555b89fea68ea10fdce3f95b44e",
+    "semantic_hash": "ccdb0555b89fea68ea10fdce3f95b44e"
+  },
+  "/Users/ryan/codes/connected-shorts/tests/domain/__init__.py": {
+    "mtime": 1779801756.8652976,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "/Users/ryan/codes/connected-shorts/tests/domain/test_smoke.py": {
+    "mtime": 1779801884.0876136,
+    "ast_hash": "ffed680498a82a187ce6b9c5c09119a4",
+    "semantic_hash": "ffed680498a82a187ce6b9c5c09119a4"
+  },
+  "/Users/ryan/codes/connected-shorts/tests/domain/test_ids.py": {
+    "mtime": 1779849721.0260673,
+    "ast_hash": "6448af6b318bb8872c1eca22997836e2",
+    "semantic_hash": "6448af6b318bb8872c1eca22997836e2"
+  },
+  "/Users/ryan/codes/connected-shorts/tests/domain/test_schemas.py": {
+    "mtime": 1779849729.3088524,
+    "ast_hash": "302160522581ad84a813880a14a3b3cb",
+    "semantic_hash": "302160522581ad84a813880a14a3b3cb"
+  },
+  "/Users/ryan/codes/connected-shorts/tests/domain/test_links.py": {
+    "mtime": 1779849699.585279,
+    "ast_hash": "a77d0085bd5750ec8993456036a8e95f",
+    "semantic_hash": "a77d0085bd5750ec8993456036a8e95f"
+  },
+  "/Users/ryan/codes/connected-shorts/src/connected_shorts/config.py": {
+    "mtime": 1779847662.8760467,
+    "ast_hash": "50f7e8c6fed4ff3b3f28f802f880a00a",
+    "semantic_hash": "50f7e8c6fed4ff3b3f28f802f880a00a"
+  },
+  "/Users/ryan/codes/connected-shorts/src/connected_shorts/__init__.py": {
+    "mtime": 1779801770.0512052,
+    "ast_hash": "6070aa75961664e3675e03f49fadeff3",
+    "semantic_hash": "6070aa75961664e3675e03f49fadeff3"
+  },
+  "/Users/ryan/codes/connected-shorts/src/connected_shorts/errors.py": {
+    "mtime": 1779847001.5517614,
+    "ast_hash": "93822ece59d7f05c3811e483b38d4e3b",
+    "semantic_hash": "93822ece59d7f05c3811e483b38d4e3b"
+  },
+  "/Users/ryan/codes/connected-shorts/src/connected_shorts/logging_setup.py": {
+    "mtime": 1779847756.570842,
+    "ast_hash": "c7ab13d99795aefeb7988a3413c53577",
+    "semantic_hash": "c7ab13d99795aefeb7988a3413c53577"
+  },
+  "/Users/ryan/codes/connected-shorts/src/connected_shorts/infra/__init__.py": {
+    "mtime": 1779801756.8007221,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "/Users/ryan/codes/connected-shorts/src/connected_shorts/infra/downloaders/ytdlp.py": {
+    "mtime": 1779848437.4179792,
+    "ast_hash": "660fbf69754ea615eca36eb42bc7f678",
+    "semantic_hash": "660fbf69754ea615eca36eb42bc7f678"
+  },
+  "/Users/ryan/codes/connected-shorts/src/connected_shorts/infra/downloaders/douyin.py": {
+    "mtime": 1779848437.4179666,
+    "ast_hash": "daa1bfbfc4946418486f0643f21522d6",
+    "semantic_hash": "daa1bfbfc4946418486f0643f21522d6"
+  },
+  "/Users/ryan/codes/connected-shorts/src/connected_shorts/infra/downloaders/__init__.py": {
+    "mtime": 1779801756.8049645,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "/Users/ryan/codes/connected-shorts/src/connected_shorts/infra/downloaders/_registry.py": {
+    "mtime": 1779847888.4994972,
+    "ast_hash": "56ebfa5ef57cb72b11eaa99196b37458",
+    "semantic_hash": "56ebfa5ef57cb72b11eaa99196b37458"
+  },
+  "/Users/ryan/codes/connected-shorts/src/connected_shorts/infra/downloaders/router.py": {
+    "mtime": 1779848201.0727644,
+    "ast_hash": "d668ba0cedda4e922d73f1b06c21b65d",
+    "semantic_hash": "d668ba0cedda4e922d73f1b06c21b65d"
+  },
+  "/Users/ryan/codes/connected-shorts/src/connected_shorts/infra/downloaders/base.py": {
+    "mtime": 1779847862.5943348,
+    "ast_hash": "4246436db82d553a41584a2dcb7662b7",
+    "semantic_hash": "4246436db82d553a41584a2dcb7662b7"
+  },
+  "/Users/ryan/codes/connected-shorts/src/connected_shorts/infra/storage/index_jsonl.py": {
+    "mtime": 1779848289.4590716,
+    "ast_hash": "c0bec18d2a6bc464387c2aa7d59e9b68",
+    "semantic_hash": "c0bec18d2a6bc464387c2aa7d59e9b68"
+  },
+  "/Users/ryan/codes/connected-shorts/src/connected_shorts/infra/storage/__init__.py": {
+    "mtime": 1779801756.8243315,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "/Users/ryan/codes/connected-shorts/src/connected_shorts/infra/storage/obsidian.py": {
+    "mtime": 1779848320.6577883,
+    "ast_hash": "41e45b66822da0b6bc3c5ccfd1b7fbdb",
+    "semantic_hash": "41e45b66822da0b6bc3c5ccfd1b7fbdb"
+  },
+  "/Users/ryan/codes/connected-shorts/src/connected_shorts/infra/audio/ffmpeg.py": {
+    "mtime": 1779848382.0257912,
+    "ast_hash": "7b0f03629ce6a5ea1c61fb105fc83402",
+    "semantic_hash": "7b0f03629ce6a5ea1c61fb105fc83402"
+  },
+  "/Users/ryan/codes/connected-shorts/src/connected_shorts/infra/audio/__init__.py": {
+    "mtime": 1779801756.8097258,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "/Users/ryan/codes/connected-shorts/src/connected_shorts/infra/asr/openai_whisper.py": {
+    "mtime": 1779848566.853607,
+    "ast_hash": "8209da28e6125c33fbba76c5c8075323",
+    "semantic_hash": "8209da28e6125c33fbba76c5c8075323"
+  },
+  "/Users/ryan/codes/connected-shorts/src/connected_shorts/infra/asr/chunker.py": {
+    "mtime": 1779848679.2505972,
+    "ast_hash": "801d3ccf1297214b2a49f2726a2c3e2c",
+    "semantic_hash": "801d3ccf1297214b2a49f2726a2c3e2c"
+  },
+  "/Users/ryan/codes/connected-shorts/src/connected_shorts/infra/asr/dashscope_qwen.py": {
+    "mtime": 1779848744.0668318,
+    "ast_hash": "00446c3b90d205208cd70daa3f072d73",
+    "semantic_hash": "00446c3b90d205208cd70daa3f072d73"
+  },
+  "/Users/ryan/codes/connected-shorts/src/connected_shorts/infra/asr/__init__.py": {
+    "mtime": 1779801756.814078,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "/Users/ryan/codes/connected-shorts/src/connected_shorts/infra/asr/siliconflow_whisper.py": {
+    "mtime": 1779848577.8103251,
+    "ast_hash": "37ec36a3eda38673be8a927d84b19757",
+    "semantic_hash": "37ec36a3eda38673be8a927d84b19757"
+  },
+  "/Users/ryan/codes/connected-shorts/src/connected_shorts/infra/asr/groq_whisper.py": {
+    "mtime": 1779848572.3835263,
+    "ast_hash": "80ce5b68219bc496f31c7e5f060d55c0",
+    "semantic_hash": "80ce5b68219bc496f31c7e5f060d55c0"
+  },
+  "/Users/ryan/codes/connected-shorts/src/connected_shorts/infra/asr/openai_compat.py": {
+    "mtime": 1779848642.3849914,
+    "ast_hash": "d91330e81cf72b77c17c142aed0f812c",
+    "semantic_hash": "d91330e81cf72b77c17c142aed0f812c"
+  },
+  "/Users/ryan/codes/connected-shorts/src/connected_shorts/infra/asr/base.py": {
+    "mtime": 1779848693.1502638,
+    "ast_hash": "44f71375bee4e4899d5539aa4efcbf5e",
+    "semantic_hash": "44f71375bee4e4899d5539aa4efcbf5e"
+  },
+  "/Users/ryan/codes/connected-shorts/src/connected_shorts/infra/process/runner.py": {
+    "mtime": 1779848260.9912605,
+    "ast_hash": "5bda671e3cd0003d926a0967e00d9c98",
+    "semantic_hash": "5bda671e3cd0003d926a0967e00d9c98"
+  },
+  "/Users/ryan/codes/connected-shorts/src/connected_shorts/infra/process/__init__.py": {
+    "mtime": 1779801756.8308723,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "/Users/ryan/codes/connected-shorts/src/connected_shorts/infra/process/retry.py": {
+    "mtime": 1779848763.42691,
+    "ast_hash": "c640432962888e48d912e0ed4c772678",
+    "semantic_hash": "c640432962888e48d912e0ed4c772678"
+  },
+  "/Users/ryan/codes/connected-shorts/src/connected_shorts/app/ingest_url.py": {
+    "mtime": 1779849861.4538255,
+    "ast_hash": "8b6ad343d3c9fde28326c71eb8b9137a",
+    "semantic_hash": "8b6ad343d3c9fde28326c71eb8b9137a"
+  },
+  "/Users/ryan/codes/connected-shorts/src/connected_shorts/app/__init__.py": {
+    "mtime": 1779801756.7944806,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "/Users/ryan/codes/connected-shorts/src/connected_shorts/app/write_note.py": {
+    "mtime": 1779849669.8034391,
+    "ast_hash": "661902a2f51d8a40bfbf754dfe5757bd",
+    "semantic_hash": "661902a2f51d8a40bfbf754dfe5757bd"
+  },
+  "/Users/ryan/codes/connected-shorts/src/connected_shorts/cli/ingest.py": {
+    "mtime": 1779849644.4720943,
+    "ast_hash": "72f055b76d5b0da3d4d4f5e9efe419ef",
+    "semantic_hash": "72f055b76d5b0da3d4d4f5e9efe419ef"
+  },
+  "/Users/ryan/codes/connected-shorts/src/connected_shorts/cli/__init__.py": {
+    "mtime": 1779801776.5154607,
+    "ast_hash": "fb32600976f7fef9f50b891b913ef85d",
+    "semantic_hash": "fb32600976f7fef9f50b891b913ef85d"
+  },
+  "/Users/ryan/codes/connected-shorts/src/connected_shorts/cli/write_note.py": {
+    "mtime": 1779849648.6869838,
+    "ast_hash": "e3a034b10b97f9f45be5a3417c593959",
+    "semantic_hash": "e3a034b10b97f9f45be5a3417c593959"
+  },
+  "/Users/ryan/codes/connected-shorts/src/connected_shorts/cli/reindex.py": {
+    "mtime": 1779802138.6849055,
+    "ast_hash": "1728b977ef94069af6292da116403bde",
+    "semantic_hash": "1728b977ef94069af6292da116403bde"
+  },
+  "/Users/ryan/codes/connected-shorts/src/connected_shorts/cli/doctor.py": {
+    "mtime": 1779849641.1491368,
+    "ast_hash": "0f7196918e8f565c11ed36007e7bed35",
+    "semantic_hash": "0f7196918e8f565c11ed36007e7bed35"
+  },
+  "/Users/ryan/codes/connected-shorts/src/connected_shorts/domain/protocols.py": {
+    "mtime": 1779847249.5961206,
+    "ast_hash": "d51b46582d784e9aadb01d80595464a8",
+    "semantic_hash": "d51b46582d784e9aadb01d80595464a8"
+  },
+  "/Users/ryan/codes/connected-shorts/src/connected_shorts/domain/__init__.py": {
+    "mtime": 1779847204.3387678,
+    "ast_hash": "dcd1585c0f1bb9d2c7576d9903cff1ca",
+    "semantic_hash": "dcd1585c0f1bb9d2c7576d9903cff1ca"
+  },
+  "/Users/ryan/codes/connected-shorts/src/connected_shorts/domain/links.py": {
+    "mtime": 1779847312.0615642,
+    "ast_hash": "995cad026b96b6d0ae58781f7aecffb6",
+    "semantic_hash": "995cad026b96b6d0ae58781f7aecffb6"
+  },
+  "/Users/ryan/codes/connected-shorts/src/connected_shorts/domain/templates.py": {
+    "mtime": 1779847334.5385125,
+    "ast_hash": "f341a37a901a7e685bb242baa6bc3d59",
+    "semantic_hash": "f341a37a901a7e685bb242baa6bc3d59"
+  },
+  "/Users/ryan/codes/connected-shorts/src/connected_shorts/domain/schemas.py": {
+    "mtime": 1779847370.324199,
+    "ast_hash": "c3e13f29e5a670af4736a1db1cb2420c",
+    "semantic_hash": "c3e13f29e5a670af4736a1db1cb2420c"
+  },
+  "/Users/ryan/codes/connected-shorts/src/connected_shorts/domain/ids.py": {
+    "mtime": 1779849834.7962413,
+    "ast_hash": "a9011a4c0cd2b52bcb2ad848b42711e7",
+    "semantic_hash": "a9011a4c0cd2b52bcb2ad848b42711e7"
+  },
+  "/Users/ryan/codes/connected-shorts/Agent.md": {
+    "mtime": 1779802279.8052003,
+    "ast_hash": "66e7a0dbe95df90232e1c231e192db3d",
+    "semantic_hash": "66e7a0dbe95df90232e1c231e192db3d"
+  },
+  "/Users/ryan/codes/connected-shorts/README.md": {
+    "mtime": 1779801727.6960812,
+    "ast_hash": "79995ea37ec9a1088e39565254b05329",
+    "semantic_hash": "79995ea37ec9a1088e39565254b05329"
+  },
+  "/Users/ryan/codes/connected-shorts/SKILL.md": {
+    "mtime": 1779849040.4121718,
+    "ast_hash": "9a8e439e8c8e96fd0903c187a0ce3aa0",
+    "semantic_hash": "9a8e439e8c8e96fd0903c187a0ce3aa0"
+  }
+}

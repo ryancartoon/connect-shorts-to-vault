@@ -1,0 +1,136 @@
+"""Unified configuration using pydantic-settings.
+
+Layer: shared  |  Exports: Config, load_config.
+Handles TOML file, env vars, .env file, and nested models.
+Secrets (API keys) are *not* resolved here; use infra/secrets/resolver.py.
+"""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+from typing import Any, Literal
+
+from pydantic import BaseModel, Field, SecretStr
+from pydantic_settings import (
+    BaseSettings,
+    PydanticBaseSettingsSource,
+    SettingsConfigDict,
+    TomlConfigSettingsSource,
+)
+
+
+class DownloaderConfig(BaseModel):
+    bin: Path | None = None
+    vendor_dir: Path | None = None
+    timeout_seconds: int = 120
+    extra_args: list[str] = Field(default_factory=list)
+
+
+class AsrRetryConfig(BaseModel):
+    max_attempts: int = 3
+    backoff_seconds: int = 2
+
+
+class AsrConfig(BaseModel):
+    provider: Literal[
+        "openai_whisper",
+        "groq_whisper",
+        "siliconflow_whisper",
+        "dashscope_qwen",
+        "local_whisper",
+    ] = "dashscope_qwen"
+    model: str = "qwen3-asr-flash"
+    base_url: str | None = None
+    language: str | None = None
+    timeout_seconds: int = 300
+    max_audio_mb: int = 25
+    api_key: SecretStr | None = None
+    extra_options: dict[str, Any] = Field(default_factory=dict)
+    retry: AsrRetryConfig = AsrRetryConfig()
+
+
+class VaultConfig(BaseModel):
+    path: Path
+    notes_subdir: str = "Shorts"
+    topics_subdir: str = "Topics"
+    template: str = "note.md.j2"
+    overwrite_policy: Literal["overwrite", "backup", "skip", "fail"] = "backup"
+
+
+class IndexConfig(BaseModel):
+    path: str = ".connected-shorts/index.jsonl"
+    dedup_policy: Literal["skip", "update", "append"] = "update"
+
+
+class Config(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_prefix="CSHORTS_",
+        env_nested_delimiter="__",
+        env_file=".env",
+        extra="ignore",
+    )
+
+    vault: VaultConfig
+    asr: AsrConfig = AsrConfig()
+    downloaders: dict[str, DownloaderConfig] = Field(default_factory=dict)
+    index: IndexConfig = IndexConfig()
+    work_dir: Path = Path("/tmp/connected-shorts")  # noqa: S108
+    log_dir: Path = Path("~/.local/share/connected-shorts/logs")
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
+
+    @classmethod
+    def settings_customise_sources(
+        cls,
+        settings_cls: type[BaseSettings],
+        init_settings: PydanticBaseSettingsSource,
+        env_settings: PydanticBaseSettingsSource,
+        dotenv_settings: PydanticBaseSettingsSource,
+        file_secret_settings: PydanticBaseSettingsSource,
+    ) -> tuple[PydanticBaseSettingsSource, ...]:
+        toml_path = _resolve_toml_path()
+        sources: list[PydanticBaseSettingsSource] = [
+            init_settings,
+            env_settings,
+            dotenv_settings,
+        ]
+        if toml_path is not None:
+            sources.append(TomlConfigSettingsSource(settings_cls, toml_file=toml_path))
+        sources.append(file_secret_settings)
+        return tuple(sources)
+
+
+def _resolve_toml_path() -> Path | None:
+    """按优先级查找用户主配置文件."""
+    env_path = os.environ.get("CSHORTS_CONFIG_PATH")
+    if env_path:
+        p = Path(env_path)
+        if p.exists():
+            return p
+    # 标准路径
+    candidates = [
+        Path.home() / ".openclaw" / "skills" / "connected-shorts" / "config.toml",
+        Path.home() / ".config" / "connected-shorts" / "config.toml",
+    ]
+    for c in candidates:
+        if c.exists():
+            return c
+    return None
+
+
+def load_config(**overrides: Any) -> Config:
+    """Load configuration from all sources with optional overrides."""
+    cfg = Config(**overrides)
+
+    # Resolve secrets for fields still empty after pydantic-settings
+    if cfg.asr.api_key is None:
+        from connected_shorts.infra.secrets.resolver import resolve_secret
+        from connected_shorts.errors import SecretsError
+
+        try:
+            key = resolve_secret("CSHORTS_ASR__API_KEY")
+            cfg.asr.api_key = SecretStr(key)
+        except SecretsError:
+            pass  # Let downstream validation handle missing keys
+
+    return cfg
