@@ -47,6 +47,10 @@ ignore = [
 "src/connected_shorts/cli/**" = [
     "T201",    # print() ok — CLI outputs JSON to stdout per SKILL.md contract
 ]
+"src/connected_shorts/config.py" = [
+    "PLC0415", # in-function imports OK to avoid circular import between config -> infra -> errors
+    "I001",    # isort can't handle in-function imports properly
+]
 "scripts/**" = [
     "T201",
 ]

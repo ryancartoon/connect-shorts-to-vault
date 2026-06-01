@@ -71,7 +71,6 @@ async def ingest_url(
     Returns:
         dict compatible with CLI stdout JSON schema.
     """
-    breakpoint()
     wd = work_dir or config.work_dir
     wd.mkdir(parents=True, exist_ok=True)
 
@@ -127,7 +126,9 @@ async def ingest_url(
             "title": raw.metadata.title,
             "author": raw.metadata.author,
             "author_id": raw.metadata.author_id,
-            "published_at": raw.metadata.published_at.isoformat() if raw.metadata.published_at else None,
+            "published_at": raw.metadata.published_at.isoformat()
+            if raw.metadata.published_at
+            else None,
             "duration_seconds": raw.metadata.duration_seconds,
             "description": raw.metadata.description,
             "tags": raw.metadata.tags,

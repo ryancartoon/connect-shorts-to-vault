@@ -114,7 +114,9 @@ def main(
         cfg = load_config()
     except Exception:
         cfg = None
-    configure_logging(log_level=getattr(cfg, "log_level", "INFO"), log_dir=getattr(cfg, "log_dir", None))
+    configure_logging(
+        log_level=getattr(cfg, "log_level", "INFO"), log_dir=getattr(cfg, "log_dir", None)
+    )
     typer.echo(f"connected-shorts doctor (v{__version__})")
     typer.echo("─" * 60)
 
