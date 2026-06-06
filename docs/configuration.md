@@ -156,6 +156,14 @@ class AsrRetryConfig(BaseModel):
     max_attempts: int = 3
     backoff_seconds: int = 2
 
+class AudioConfig(BaseModel):
+    """Audio extraction parameters tuned for ASR (not music)."""
+    sample_rate_hz: int = 16000   # ASR optimal; Whisper downsamples to 16k internally
+    bitrate: str = "32k"          # speech-quality AAC
+    channels: int = 1             # mono
+    codec: str = "aac"
+    container: Literal["m4a", "mp3", "wav"] = "m4a"
+
 class AsrConfig(BaseModel):
     provider: Literal["openai_whisper", "groq_whisper", "siliconflow_whisper", "dashscope_qwen", "local_whisper"] = "dashscope_qwen"
     model: str = "qwen3-asr-flash"
@@ -188,6 +196,7 @@ class Config(BaseSettings):
 
     vault: VaultConfig
     asr: AsrConfig = AsrConfig()
+    audio: AudioConfig = AudioConfig()
     downloaders: dict[str, DownloaderConfig] = Field(default_factory=dict)
     index: IndexConfig = IndexConfig()
     work_dir: Path = Path("/tmp/connected-shorts")
@@ -216,6 +225,14 @@ model = "qwen3-asr-flash"
 language = "zh"
 timeout_seconds = 300
 max_audio_mb = 25
+
+[audio]
+# 默认值（专为 ASR 优化，不建议改）：
+# sample_rate_hz = 16000   # Whisper / Dashscope 内部都会降到 16kHz
+# bitrate = "32k"          # 语音质量足够
+# channels = 1             # 单声道
+# codec = "aac"
+# container = "m4a"
 
 [downloaders.tikhub]
 cache_dir = "/home/ryan/.cache/connected-shorts/downloads"

@@ -33,6 +33,21 @@ class AsrRetryConfig(BaseModel):
     backoff_seconds: int = 2
 
 
+class AudioConfig(BaseModel):
+    """Audio extraction parameters tuned for ASR (not music playback).
+
+    Defaults: 16 kHz mono AAC @ 32 kbps — what Whisper / Dashscope actually
+    consume internally. Yields ~8-16x smaller files than CD-quality output,
+    with no measurable impact on transcription accuracy.
+    """
+
+    sample_rate_hz: int = 16000
+    bitrate: str = "32k"
+    channels: int = 1
+    codec: str = "aac"
+    container: Literal["m4a", "mp3", "wav"] = "m4a"
+
+
 class AsrConfig(BaseModel):
     provider: Literal[
         "openai_whisper",
@@ -74,6 +89,7 @@ class Config(BaseSettings):
 
     vault: VaultConfig
     asr: AsrConfig = AsrConfig()
+    audio: AudioConfig = AudioConfig()
     downloaders: dict[str, DownloaderConfig] = Field(default_factory=dict)
     index: IndexConfig = IndexConfig()
     work_dir: Path = Path("/tmp/connected-shorts")  # noqa: S108

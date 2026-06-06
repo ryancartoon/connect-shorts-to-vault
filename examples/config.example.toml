@@ -131,6 +131,26 @@ max_attempts = 3
 backoff_seconds = 2     # exponential: 2s, 8s, 32s
 
 
+# ── Audio extraction ─────────────────────────────────────────────────────────
+#
+#  ffmpeg parameters for converting video → audio before ASR.
+#
+#  Defaults are tuned for SPEECH RECOGNITION, not music playback:
+#    - 16 kHz mono AAC @ 32 kbps  →  ~8-16× smaller than CD-quality
+#    - No measurable impact on ASR accuracy (Whisper / Dashscope downsample
+#      to 16 kHz mono internally anyway).
+#
+#  Raise these only if you also use the extracted audio for human listening.
+# ─────────────────────────────────────────────────────────────────────────────
+
+[audio]
+sample_rate_hz = 16000   # 16000 (ASR optimal) | 22050 | 44100 (CD)
+bitrate        = "32k"   # 32k (speech) | 64k | 128k (music)
+channels       = 1       # 1 (mono, ASR optimal) | 2 (stereo)
+codec          = "aac"   # aac | libopus (smaller, broader support varies)
+container      = "m4a"   # m4a | mp3 | wav
+
+
 # ── Downloaders ──────────────────────────────────────────────────────────────
 #
 #  Resolution order for each downloader binary:

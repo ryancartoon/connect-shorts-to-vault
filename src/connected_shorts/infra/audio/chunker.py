@@ -48,7 +48,8 @@ async def chunk_audio_if_needed(
 
     for i in range(num_chunks):
         start = i * chunk_duration
-        out_path = work_dir / f"{audio.path.stem}_chunk_{i:03d}.m4a"
+        out_path = work_dir / f"{audio.path.stem}_chunk_{i:03d}{audio.path.suffix}"
+        # Stream-copy: no re-encoding (input is already ASR-optimized).
         cmd = [
             str(ffmpeg_bin),
             "-y",
@@ -56,9 +57,7 @@ async def chunk_audio_if_needed(
             str(audio.path),
             "-vn",
             "-c:a",
-            "aac",
-            "-b:a",
-            "128k",
+            "copy",
             "-ss",
             str(start),
             "-t",
@@ -69,7 +68,7 @@ async def chunk_audio_if_needed(
         chunks.append(
             AudioFile(
                 path=out_path,
-                format="m4a",
+                format=audio.format,
                 sample_rate_hz=audio.sample_rate_hz,
                 duration_seconds=chunk_duration,
             )

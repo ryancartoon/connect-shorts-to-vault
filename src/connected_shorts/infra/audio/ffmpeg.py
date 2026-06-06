@@ -25,7 +25,15 @@ class FfmpegAudioExtractor(AudioExtractor):
 
     async def extract(self, video_path: Path, out_dir: Path) -> AudioFile:
         os.makedirs(out_dir, exist_ok=True)  # noqa: PTH103
-        out_path = out_dir / f"{video_path.stem}.m4a"
+
+        audio_cfg = self._cfg.audio if self._cfg else None
+        container = audio_cfg.container if audio_cfg else "m4a"
+        codec = audio_cfg.codec if audio_cfg else "aac"
+        bitrate = audio_cfg.bitrate if audio_cfg else "32k"
+        sample_rate = audio_cfg.sample_rate_hz if audio_cfg else 16000
+        channels = audio_cfg.channels if audio_cfg else 1
+
+        out_path = out_dir / f"{video_path.stem}.{container}"
 
         ffmpeg_cfg = self._cfg.downloaders.get("ffmpeg") if self._cfg else None
         ffmpeg_bin = resolve_bin("ffmpeg", ffmpeg_cfg)
@@ -38,11 +46,13 @@ class FfmpegAudioExtractor(AudioExtractor):
             str(video_path),
             "-vn",
             "-c:a",
-            "aac",
+            codec,
             "-b:a",
-            "128k",
+            bitrate,
             "-ar",
-            "44100",
+            str(sample_rate),
+            "-ac",
+            str(channels),
             str(out_path),
         ]
 
@@ -54,8 +64,8 @@ class FfmpegAudioExtractor(AudioExtractor):
 
         return AudioFile(
             path=out_path,
-            format="m4a",
-            sample_rate_hz=44100,
+            format=container,
+            sample_rate_hz=sample_rate,
             duration_seconds=duration,
         )
 
