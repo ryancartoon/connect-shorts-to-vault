@@ -2,12 +2,12 @@
 #  connected-shorts — main configuration
 #
 #  Install path:
-#      ~/.openclaw/skills/connected-shorts/config.toml
+#      ~/.config/connected-shorts/config.toml
 #
 #  First-time setup:
-#      mkdir -p ~/.openclaw/skills/connected-shorts
-#      cp examples/config.example.toml ~/.openclaw/skills/connected-shorts/config.toml
-#      $EDITOR ~/.openclaw/skills/connected-shorts/config.toml
+#      mkdir -p ~/.config/connected-shorts
+#      cp examples/config.example.toml ~/.config/connected-shorts/config.toml
+#      $EDITOR ~/.config/connected-shorts/config.toml
 #      uv run python scripts/doctor.py        # verify
 #
 #  Override location:
@@ -50,7 +50,7 @@ notes_subdir = "Shorts"
 # Subdirectory for auto-created topic stubs (one per [[Topic]] backlink).
 topics_subdir = "Topics"
 
-# Template name (looked up in ./templates/, then in ~/.openclaw/skills/connected-shorts/templates/).
+# Template name (looked up in ./templates/, then in ~/.config/connected-shorts/templates/).
 # Built-ins: "note.md.j2", "note.minimal.md.j2"
 template = "note.md.j2"
 
@@ -64,11 +64,11 @@ overwrite_policy = "backup"
 
 # ── ASR (speech-to-text) ─────────────────────────────────────────────────────
 #
-#  ASR is performed by THIS skill (not OpenClaw). API key resolution order:
+#  ASR is performed by THIS skill. API key resolution order:
 #      1. env  CSHORTS_ASR__API_KEY
 #      2. env  CSHORTS_ASR_API_KEY_CMD        (shell cmd → stdout = key)
 #      3. macOS Keychain  service="connected-shorts" account="asr.<provider>"
-#      4. file ~/.openclaw/skills/connected-shorts/secrets.env
+#      4. file ~/.config/connected-shorts/secrets.env
 #      5. error
 # ─────────────────────────────────────────────────────────────────────────────
 
@@ -144,7 +144,7 @@ backoff_seconds = 2     # exponential: 2s, 8s, 32s
 # Path to jiji262/douyin-downloader executable.
 # Leave bin empty to let doctor.py install into vendor_dir.
 bin = "/Users/you/.local/bin/douyin-downloader"
-# vendor_dir = "/Users/you/.openclaw/skills/connected-shorts/vendor/douyin-downloader"
+# vendor_dir = "/Users/you/.config/connected-shorts/vendor/douyin-downloader"
 timeout_seconds = 120
 extra_args = ["--no-watermark"]
 

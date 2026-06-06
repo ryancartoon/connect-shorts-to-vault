@@ -43,14 +43,14 @@ def slugify(title: str, *, max_length: int = 60) -> str:
 # Pure logic; no I/O, no third-party calls beyond pydantic.
 ```
 
-## Prompt 规范（与 OpenClaw 通信）
+## Prompt 规范（与 host Agent 通信）
 
-虽然本项目自己**不**调 LLM，但 `SKILL.md` 是给 OpenClaw 看的 prompt。SKILL.md 必须：
+虽然本项目自己**不**调 LLM，但 `SKILL.md` 是给 host Agent 看的 prompt。SKILL.md 必须：
 
-1. **第一段 30 字内**说清能力（OpenClaw 用它做工具选择）。
-2. **明确列出**每个子命令的 input/output JSON schema（OpenClaw 据此构造调用参数）。
-3. **明确写出**典型工作流，告诉 OpenClaw "先调 A，做 ASR+LLM，再调 B"。
-4. 避免内部实现细节（OpenClaw 不需要知道用了 ffmpeg）。
+1. **第一段 30 字内**说清能力（host Agent 用它做工具选择）。
+2. **明确列出**每个子命令的 input/output JSON schema（host Agent 据此构造调用参数）。
+3. **明确写出**典型工作流，告诉 host Agent "先调 A，做 ASR+LLM，再调 B"。
+4. 避免内部实现细节（host Agent 不需要知道用了 ffmpeg）。
 
 ## Task 拆分准则（给 Agent 派活时）
 

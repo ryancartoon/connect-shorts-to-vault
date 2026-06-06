@@ -1,4 +1,4 @@
-"""connected-shorts — OpenClaw Skill for short-video knowledge ingestion.
+"""connected-shorts — CLI Tool for short-video knowledge ingestion.
 
 See Agent.md for architecture, contracts, and contribution rules.
 """

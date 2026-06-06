@@ -13,7 +13,7 @@
 | 异步子进程 | **asyncio.subprocess**（stdlib） | — | 唯一的子进程调用场景，无需第三方 | 不换 |
 | HTTP | **httpx** | ≥0.27 | 仅 infra/downloaders 与 ASR OpenAI 兼容组用 | 不换 |
 | 模板 | **Jinja2** | ≥3.1 | Markdown 模板渲染事实标准 | 不换 |
-| 日志 | **structlog** | ≥24 | 结构化日志、JSON 输出适合被 OpenClaw 采集 | 不换 |
+| 日志 | **structlog** | ≥24 | 结构化日志、JSON 输出适合被 host Agent 采集 | 不换 |
 | CLI | **typer** | ≥0.12 | 自动 `--help`、类型驱动 | 不换 |
 | 索引 | **JSONL 文件** | stdlib | 单用户 K 级数据足够，零依赖、Git 可读 | 数据破 10 万条换 sqlite |
 | 视频下载（多平台） | **TikHub-API-Python-SDK** | ≥2.1 | 一个 API 覆盖 douyin/tiktok/xhs/instagram/twitter/youtube/kuaishou/weibo | API 不可用时降级 |
@@ -32,7 +32,7 @@
 
 | 能力 | 预留方式 | 触发条件 |
 |---|---|---|
-| 向量检索 | `domain/protocols.py` 留 `class Embedder(Protocol)` 与 `class VectorStore(Protocol)` 占位 | 笔记数 > 500 且 OpenClaw 自身 RAG 能力不够 |
+| 向量检索 | `domain/protocols.py` 留 `class Embedder(Protocol)` 与 `class VectorStore(Protocol)` 占位 | 笔记数 > 500 且 host Agent 自身 RAG 能力不够 |
 | 知识图谱 | 双链已天然提供（topics → `[[Topic]]`） | 用户主动需要可视化时 |
 | 多用户 | `Config.vault_path` 改成 `Config.profiles: dict[str, ProfileConfig]` | 出现第 2 个用户 |
 | 任务队列 | 仅当 ingest 触发频率 > 10/min 且阻塞用户 | 目前完全用不到 |

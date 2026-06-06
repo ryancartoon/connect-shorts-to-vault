@@ -6,7 +6,7 @@
 ## 项目身份
 
 **项目名**: connected-shorts  
-**形态**: OpenClaw Skill（Anthropic Skills 标准）  
+**形态**: CLI Tool / Anthropic Skill  
 **核心职责**: 短视频 URL → 下载 → 提取音频 → ASR → Obsidian 结构化笔记  
 **语言**: Python 3.12+  
 **包管理**: uv + pyproject.toml（禁止 requirements.txt/poetry/pipenv）
@@ -18,7 +18,7 @@
 - ❌ Celery/RQ 等任务队列
 - ❌ Redis/PostgreSQL 等外部依赖服务
 - ❌ LangChain/LlamaIndex/Haystack
-- ❌ 任何 LLM SDK（OpenAI chat completions 等）——LLM 由 OpenClaw 负责
+- ❌ 任何 LLM SDK（OpenAI chat completions 等）——LLM 由 host Agent 负责
 - ❌ 向量数据库（Phase 4 前不需要）
 - ❌ 常驻进程/Daemon/Watcher
 
@@ -27,7 +27,7 @@
 ```
 connected-shorts/
 ├── Agent.md                          # 【必读】门户文档，详细规范指向 docs/
-├── SKILL.md                          # OpenClaw Skill 入口定义
+├── SKILL.md                          # Anthropic Skill 入口定义
 ├── docs/                             # 详细规范（架构/配置/契约/规范/路线图）
 │   ├── architecture.md
 │   ├── configuration.md
@@ -112,14 +112,14 @@ connected-shorts/
 
 1. **双子命令设计**: `ingest` 和 `write_note` 分离
    - `cshorts-ingest`: URL → 视频 → 音频 → 中间 JSON
-   - 中间留给 OpenClaw 做 LLM 处理
+   - 中间留给 host Agent 做 LLM 处理
    - `cshorts-write-note`: 结构化结果 → Obsidian 笔记
 
 2. **Protocol 而非 ABC**: 使用 `@runtime_checkable` Protocol，测试时轻松造 Fake
 
 3. **配置分离**:
    - Secrets: 环境变量 → _CMD → Keychain → secrets.env
-   - 用户偏好: `~/.openclaw/skills/connected-shorts/config.toml`
+   - 用户偏好: `~/.config/connected-shorts/config.toml`
    - 出厂默认: 代码默认值
 
 4. **索引**: JSONL 单文件（Phase 1/2 够用），未来可迁 SQLite
@@ -166,7 +166,7 @@ uv run mypy src                               # 类型检查
 ### 日志规范
 
 - 所有日志用 `structlog`，输出 JSON
-- 写 stderr（stdout 留给 OpenClaw 协议 JSON）
+- 写 stderr（stdout 留给 host Agent 协议 JSON）
 - 事件名用 `dot.case`，键值用 `snake_case`
 - 禁止把 transcript/大字段当日志值
 
@@ -190,7 +190,7 @@ log.info("ingest.download.start", url=url, downloader=downloader.name)
 | **docs/agent-collaboration.md** | 模块边界、ADR、Task 拆分 |
 | **docs/roadmap.md** | Phase 1-5 |
 | **docs/risks.md** | 风险与缓解 |
-| **SKILL.md** | OpenClaw Skill 定义，子命令契约 |
+| **SKILL.md** | Anthropic Skill 定义（host-agnostic），子命令契约 |
 | **domain/schemas.py** | 核心数据模型：VideoMetadata, RawDownload, KnowledgeNote |
 | **domain/protocols.py** | 核心协议：Downloader, AudioExtractor, AsrProvider, KnowledgeWriter, Index |
 | **app/ingest_url.py** | 主用例：URL 下载流转 |
@@ -212,7 +212,7 @@ log.info("ingest.download.start", url=url, downloader=downloader.name)
 
 ### Phase 3: 检索接口（按需）
 - `cshorts-search` BM25 检索
-- 输出 JSON 给 OpenClaw 做 rerank
+- 输出 JSON 给 host Agent 做 rerank
 
 ### Phase 4: 向量化/RAG（按需）
 - Embedder 协议
@@ -227,10 +227,10 @@ log.info("ingest.download.start", url=url, downloader=downloader.name)
 
 ## 常见陷阱
 
-1. **不要引入 LangChain/LlamaIndex**——本项目职责是工具集+ASR 适配，LLM 由 OpenClaw 负责
+1. **不要引入 LangChain/LlamaIndex**——本项目职责是工具集+ASR 适配，LLM 由 host Agent 负责
 2. **不要把配置写死**——用 config.py + pydantic-settings
 3. **不要在 Domain 层加 I/O**——保持纯逻辑，可测试
-4. **不要破坏 CLI 契约**——`cshorts-ingest` / `cshorts-write-note` 的 JSON 输出格式稳定是 OpenClaw 集成的关键
+4. **不要破坏 CLI 契约**——`cshorts-ingest` / `cshorts-write-note` 的 JSON 输出格式稳定是 host Agent 集成的关键
 5. **不要提交 secrets**——密钥永远走环境变量/Keychain，config.toml 只存非敏感配置
 
 ## 新功能开发流程

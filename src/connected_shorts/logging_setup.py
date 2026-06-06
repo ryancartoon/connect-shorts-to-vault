@@ -2,7 +2,7 @@
 
 Layer: shared  |  Exports: configure_logging.
 Writes JSON to stderr (and optionally a rotating log file);
-stdout is reserved for OpenClaw protocol output.
+stdout is reserved for host Agent protocol output.
 """
 
 from __future__ import annotations

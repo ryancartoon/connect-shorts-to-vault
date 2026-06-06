@@ -4,14 +4,14 @@
 
 ## Overview
 
-This OpenClaw Skill downloads a short video, extracts audio, runs ASR (Alibaba Dashscope qwen3-asr-flash by default), and writes a structured Markdown note with frontmatter, wikilinks, and tags into an Obsidian vault.
+This Anthropic Skill (host-agnostic) downloads a short video, extracts audio, runs ASR (Alibaba Dashscope qwen3-asr-flash by default), and writes a structured Markdown note with frontmatter, wikilinks, and tags into an Obsidian vault.
 
 **Two subcommands** (stateless, JSON over stdout):
 
 1. `cshorts-ingest` — downloads video + extracts audio + transcribes → JSON
 2. `cshorts-write-note` — takes structured JSON → writes Markdown + updates index
 
-ASR is performed by this Skill; LLM summarization is left to OpenClaw between the two commands.
+ASR is performed by this Skill; LLM summarization is left to the host Agent between the two commands.
 
 ## Quick start
 
@@ -64,7 +64,7 @@ uv run cshorts-ingest --url <URL> [--work-dir <path>] [--no-asr]
 ```
 Exit code non-zero; error JSON written to stderr.
 
-**ASR failure handling:** If ASR fails after retries, `ok` is still `true` but `transcript` is `null` and `warnings` contains `"asr_failed: ..."`. OpenClaw can decide to fall back to a metadata-only note.
+**ASR failure handling:** If ASR fails after retries, `ok` is still `true` but `transcript` is `null` and `warnings` contains `"asr_failed: ..."`. The host Agent can decide to fall back to a metadata-only note.
 
 ### `cshorts-write-note`
 
@@ -102,19 +102,19 @@ uv run cshorts-doctor [--print-config]
 
 **Output:** Human-readable check list to stdout. Exit code 0 if all required checks pass.
 
-## Typical workflow (OpenClaw perspective)
+## Typical workflow (host Agent perspective)
 
 ```
 User sends URL
     │
     ▼
-OpenClaw → cshorts-ingest --url <URL>
+host Agent → cshorts-ingest --url <URL>
     │         → receives { metadata, audio_path, transcript }
     ▼
-OpenClaw LLM → summary / key_points / topics / tags
+host Agent LLM → summary / key_points / topics / tags
     │
     ▼
-OpenClaw → cshorts-write-note --payload note.json
+host Agent → cshorts-write-note --payload note.json
     │         → receives { note_path, was_update }
     ▼
 Reply to user: "已入库 ✅ <note_path>"
@@ -122,7 +122,7 @@ Reply to user: "已入库 ✅ <note_path>"
 
 ## Configuration
 
-Copy `examples/config.example.toml` to `~/.openclaw/skills/connected-shorts/config.toml` and edit.
+Copy `examples/config.example.toml` to `~/.config/connected-shorts/config.toml` and edit.
 
 Set ASR API key via environment variable:
 ```bash

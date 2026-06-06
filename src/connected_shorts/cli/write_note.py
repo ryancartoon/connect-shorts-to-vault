@@ -52,7 +52,7 @@ def main(
         if dry_run:
             template_dirs = [
                 Path(__file__).parents[3] / "templates",
-                Path.home() / ".openclaw" / "skills" / "connected-shorts" / "templates",
+                Path.home() / ".config" / "connected-shorts" / "templates",
             ]
             md = render_note(note, template_name=cfg.vault.template, template_dirs=template_dirs)
             print(md)

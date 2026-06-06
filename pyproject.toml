@@ -1,7 +1,7 @@
 # ─────────────────────────────────────────────────────────────────────────────
 #  connected-shorts — pyproject.toml
 #
-#  This is an OpenClaw Skill, packaged as a standard Python project so it can
+#  This is an Anthropic Skill / CLI Tool, packaged as a standard Python project so it can
 #  be developed, tested, and distributed with uv.
 #
 #  Single source of truth for:
@@ -25,12 +25,12 @@ build-backend = "hatchling.build"
 [project]
 name = "connected-shorts"
 version = "0.1.0"
-description = "OpenClaw Skill: short-video URL → audio → transcript → Obsidian knowledge note."
+description = "CLI Tool / Anthropic Skill: short-video URL → audio → transcript → Obsidian knowledge note."
 readme = "README.md"
 requires-python = ">=3.12,<3.14"
 license = { text = "MIT" }
 authors = [{ name = "Ryan" }]
-keywords = ["openclaw", "skill", "asr", "obsidian", "knowledge-base", "douyin"]
+keywords = ["anthropic-skill", "cli", "asr", "obsidian", "knowledge-base", "douyin"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Environment :: Console",
@@ -72,7 +72,7 @@ local-asr = [
 Homepage = "https://github.com/ryancartoon/connected-shorts"
 
 # Each script becomes a console entry point. SKILL.md invokes them via
-# `uv run cshorts-<name>` so OpenClaw doesn't need to know our package layout.
+# `uv run cshorts-<name>` so host Agents don't need to know our package layout.
 [project.scripts]
 cshorts-ingest      = "connected_shorts.cli.ingest:app"
 cshorts-write-note  = "connected_shorts.cli.write_note:app"

@@ -7,6 +7,7 @@ Uses stdlib subprocess to call `security` CLI; zero extra dependencies.
 from __future__ import annotations
 
 import subprocess
+import sys
 
 from connected_shorts.errors import SecretsError
 
@@ -14,10 +15,14 @@ from connected_shorts.errors import SecretsError
 def get_password(service: str, account: str) -> str | None:
     """Read a generic password from macOS Keychain.
 
-    Returns None if the item does not exist.
+    Returns None if the item does not exist, or if the platform is not macOS.
     Raises SecretsError on unexpected security(1) failures.
     """
-    cmd = [
+    # Keychain is macOS-only; skip silently on other platforms.
+    if sys.platform != "darwin":
+        return None
+
+    cmd = [  # type: ignore[unreachable]
         "security",
         "find-generic-password",
         "-s",
@@ -26,7 +31,11 @@ def get_password(service: str, account: str) -> str | None:
         account,
         "-w",
     ]
-    proc = subprocess.run(cmd, capture_output=True, text=True, check=False)  # noqa: S603
+    try:
+        proc = subprocess.run(cmd, capture_output=True, text=True, check=False)  # noqa: S603
+    except (FileNotFoundError, PermissionError):
+        # `security` binary unavailable or not executable on this system.
+        return None
     if proc.returncode == 0:
         return proc.stdout.strip()
     _err_item_not_found = 44  # errSecItemNotFound

@@ -42,9 +42,9 @@ Accepted | Superseded by ADR-XXXX | Deprecated
 
 （尚无正式 ADR 文件；下列为预留位）
 
-- `0001-skill-form.md` — 选择 OpenClaw Skill 形态而非独立服务
+- `0001-skill-form.md` — 选择 Anthropic Skill 形态而非独立服务
 - `0002-two-subcommand-split.md` — 拆分 ingest / write_note 两个子命令
 - `0003-jsonl-index.md` — 用 JSONL 单文件而非 sqlite
-- `0004-asr-in-skill.md` — ASR 收回到本 Skill（非 OpenClaw）
+- `0004-asr-in-skill.md` — ASR 收回到本 Skill（非 host Agent）
 - `0005-dashscope-separate-from-openai-compat.md` — Dashscope 独立适配器
 - `0006-tikhub-as-default-downloader.md` — TikHub 作为多平台默认下载器

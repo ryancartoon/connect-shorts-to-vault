@@ -51,7 +51,7 @@ log = structlog.get_logger(__name__)
 log.info("download.start", url=url, platform=platform, attempt=1)
 ```
 
-- 所有日志走 `structlog`，输出 JSON，写 stderr（stdout 留给 OpenClaw 的协议输出）。
+- 所有日志走 `structlog`，输出 JSON，写 stderr（stdout 留给 host Agent 的协议输出）。
 - 事件名用 `dot.case`，键值用 `snake_case`。
 - 禁止把整个 transcript / 大字段当日志值。
 - 每条日志自动带 `session_id` 字段（6 字符 hex），便于按调用 grep 定位。

@@ -2,13 +2,13 @@
 
 > CLI 子命令契约（**稳定**，破坏性变更需 ADR）。
 
-## 端到端（OpenClaw 视角）
+## 端到端（host Agent 视角）
 
 ```
 用户 → Bot 发送 https://v.douyin.com/xxx
         │
         ▼
-   OpenClaw 收到 URL，调度 connected-shorts skill
+   host Agent 收到 URL，调度 connected-shorts skill
         │
         ▼
 ┌───────────────────────────────────────────────────────────┐
@@ -21,8 +21,8 @@
         │
         ▼
 ┌───────────────────────────────────────────────────────────┐
-│ Step B — OpenClaw 自己：LLM 提炼                           │
-│   把 metadata + transcript 喂给 OpenClaw 的 LLM            │
+│ Step B — host Agent 自己：LLM 提炼                           │
+│   把 metadata + transcript 喂给 host Agent 的 LLM            │
 │   得到结构化结果：summary / key_points / topics / tags     │
 └───────────────────────────────────────────────────────────┘
         │
@@ -38,7 +38,7 @@
 └───────────────────────────────────────────────────────────┘
         │
         ▼
-   OpenClaw 把 note_path 回复给用户："已入库 ✅"
+   host Agent 把 note_path 回复给用户："已入库 ✅"
 ```
 
 ## 子命令契约
@@ -86,7 +86,7 @@
 {"ok": false, "error": {"code": "DOWNLOAD_FAILED", "message": "...", "context": {}}}
 ```
 
-**ASR 失败处理**：若 `--no-asr` 或 ASR 失败重试用尽 → 仍返回 `ok:true`，但 `transcript=null`，并在 `warnings: ["asr_failed: ..."]` 中报告。OpenClaw 决定是否退化为"仅元数据笔记"。
+**ASR 失败处理**：若 `--no-asr` 或 ASR 失败重试用尽 → 仍返回 `ok:true`，但 `transcript=null`，并在 `warnings: ["asr_failed: ..."]` 中报告。host Agent 决定是否退化为"仅元数据笔记"。
 
 ### `cshorts-write-note`（`src/connected_shorts/cli/write_note.py`）
 

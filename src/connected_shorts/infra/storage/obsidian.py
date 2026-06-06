@@ -35,7 +35,7 @@ class ObsidianVaultWriter(KnowledgeWriter):
 
         template_dirs = [
             Path(__file__).parents[4] / "templates",
-            Path.home() / ".openclaw" / "skills" / "connected-shorts" / "templates",
+            Path.home() / ".config" / "connected-shorts" / "templates",
         ]
         template_name = self._cfg.vault.template
 

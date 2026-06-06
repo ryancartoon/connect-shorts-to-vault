@@ -1,6 +1,6 @@
 """Shared pytest fixtures.
 
-Rule: tests MUST NOT read ~/.openclaw/ or any real user state.
+Rule: tests MUST NOT read user config dirs or any real user state.
 See Agent.md §6.6.9.
 """
 

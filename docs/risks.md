@@ -13,6 +13,6 @@
 | Obsidian Vault 被用户同时手改 | 写冲突 / `.bak` 堆积 | 原子写（临时文件 + `os.replace`）；冲突时 `.bak.<timestamp>` |
 | JSONL 索引随时间膨胀 | 加载慢 | Phase 1 量级（< 10k 条）无影响；超过则切 sqlite |
 | 子进程下载产物结构跨版本变化 | 解析失败 | 适配器内做 schema 探测 + 版本号记录在 `RawDownload.downloader` |
-| OpenClaw 调用契约变化 | Skill 被废 | SKILL.md 锁版本号；契约变更走 ADR；保留旧子命令至少 1 个大版本 |
+| host Agent 调用契约变化 | Skill 被废 | SKILL.md 锁版本号；契约变更走 ADR；保留旧子命令至少 1 个大版本 |
 | `Protocol` + `runtime_checkable` 性能 | 高频调用慢 | 路由只在入口一次性匹配，非热路径，无影响 |
 | 用户多设备（Mac + iPad） | Vault 同步冲突 | 推荐用户启用 Obsidian Sync 或 iCloud；本项目不解决多端写问题 |

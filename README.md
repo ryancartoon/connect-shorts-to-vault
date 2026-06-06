@@ -1,6 +1,6 @@
 # connected-shorts
 
-OpenClaw Skill: share a short-video URL → get a structured Markdown note in your Obsidian vault.
+CLI Tool / Anthropic Skill: share a short-video URL → get a structured Markdown note in your Obsidian vault.
 
 > 👉 **For agents:** all architectural and contribution rules live in [`Agent.md`](./Agent.md). Read it before touching code.
 
@@ -9,7 +9,7 @@ OpenClaw Skill: share a short-video URL → get a structured Markdown note in yo
 ```
 URL  →  download  →  extract audio  →  ASR (qwen3-asr-flash)
                                               ↓
-                          (OpenClaw runs LLM summarization)
+                           (host Agent runs LLM summarization)
                                               ↓
                             Markdown in your Obsidian vault
 ```
@@ -21,9 +21,9 @@ URL  →  download  →  extract audio  →  ASR (qwen3-asr-flash)
 uv sync
 
 # 2. Configure
-mkdir -p ~/.openclaw/skills/connected-shorts
-cp examples/config.example.toml ~/.openclaw/skills/connected-shorts/config.toml
-$EDITOR ~/.openclaw/skills/connected-shorts/config.toml
+mkdir -p ~/.config/connected-shorts
+cp examples/config.example.toml ~/.config/connected-shorts/config.toml
+$EDITOR ~/.config/connected-shorts/config.toml
 
 # 3. Set your ASR API key (default provider: Alibaba Dashscope)
 export CSHORTS_ASR__API_KEY=sk-xxxxxxxx

@@ -1,7 +1,6 @@
 # Agent.md — connected-shorts
 
-> 本文件是 AI Agent 在本仓库进行长期协作开发时的**门户**。
-> 详细规范分布在 `docs/` 下；本文件只提供项目身份、刚需信息和指针。
+> 本文件是 AI Agent 在本仓库进行长期协作开发时的**门户**。> 详细规范分布在 `docs/` 下；本文件只提供项目身份、刚需信息和指针。
 > 任何与本文档冲突的代码、注释、README 都以本文档及其指向的 docs 为准。
 
 ---
@@ -11,18 +10,28 @@
 | Key | Value |
 |---|---|
 | **项目名** | `connected-shorts` |
-| **形态** | **OpenClaw Skill**（Anthropic Skills 标准：`SKILL.md` + 子命令脚本） |
-| **定位** | **工具包 + 轻量 ASR 适配层**。LLM 编排由 OpenClaw 负责，ASR 由本项目通过可插拔 Provider 直接调第三方 API。 |
+| **形态** | **CLI Tool**，遵循 [Anthropic Skills 标准](https://docs.anthropic.com/en/docs/skills)（`SKILL.md` + 子命令脚本） |
+| **定位** | **工具包 + 轻量 ASR 适配层**。LLM 编排由 host Agent 负责，ASR 由本项目通过可插拔 Provider 直接调第三方 API。 |
 | **职责边界** | 输入：一个短视频 URL。输出：一份写入本地 Obsidian Vault 的结构化 Markdown 笔记。中间产物：transcript。 |
 | **非职责** | ❌ 不做 LLM 调用 ❌ 不做 RAG ❌ 不做 Embedding ❌ 不做向量库 ❌ 不做队列/Web 服务 |
-| **触发方** | OpenClaw（用户经 Bot 转链接给 OpenClaw → 调用本 Skill 子命令） |
+| **触发方** | 任何支持子进程调用的 host（OpenClaw / nanobot / hermes / cron / 用户手敲） |
 | **运行模型** | 同步、单次执行、纯函数式。一次调用 = 一条 URL = 一篇 Markdown。 |
 | **语言** | Python 3.12+ |
 | **包管理** | `uv` + `pyproject.toml`（禁用 `requirements.txt`、`poetry`、`pipenv`） |
 
+## Host-Agnostic 设计
+
+本项目**不绑定任何特定 host**。所有 host 接入方式一致：
+
+1. **环境变量注入**：host 从自己的 secrets store 读取，注入子进程 env（`CSHORTS_ASR__API_KEY` 等）
+2. **配置文件**：标准 XDG 路径（`~/.config/connected-shorts/config.toml`）或项目根 `config.toml`
+3. **协议输出**：stdout 单行 JSON（host 解析），stderr 日志（人类可读）
+
+详见 [docs/configuration.md](docs/configuration.md)。
+
 ## 绝对不能引入的东西
 
-在 Phase 1/2 阶段，引入下列任何一项前**必须**在 PR 描述里说明：① 为什么 Skill 形态满足不了；② 是否能下放给 OpenClaw。
+在 Phase 1/2 阶段，引入下列任何一项前**必须**在 PR 描述里说明：① 为什么 CLI 形态满足不了；② 是否能下放给 host Agent。
 
 - ❌ FastAPI / Flask / 任何 Web 框架
 - ❌ Celery / RQ / Dramatiq / 任务队列
@@ -42,7 +51,7 @@
 ```
 connected-shorts/
 ├── Agent.md                       ← 本文件（门户）
-├── SKILL.md                       ← OpenClaw 入口（Anthropic Skills 标准）
+├── SKILL.md                       ← Anthropic Skills 标准定义（host 通用）
 ├── README.md                      ← 给人看的简介
 ├── CLAUDE.md                      ← Claude Code 专属指南（指向本文件）
 ├── pyproject.toml                 ← uv 管理，PEP 621
@@ -136,7 +145,7 @@ uv run pytest tests/ -q
 # 4. 真实下载一条
 uv run cshorts-ingest --url "https://v.douyin.com/xxxxxx/"
 
-# 5. 模拟 OpenClaw 回填后写笔记
+# 5. 模拟 host 回填后写笔记
 uv run cshorts-write-note --payload tests/fixtures/sample_payload.json
 ```
 
@@ -166,72 +175,4 @@ uv run cshorts-write-note --payload tests/fixtures/sample_payload.json
 - v1.1.0 — 配置体系 §6.6 重写：三类配置分离、API Key 解析顺序、ASR Provider 抽象、`doctor.py` 自检契约。
 - v1.2.0 — 新增 Dashscope (qwen3-asr-flash) ASR provider，独立适配器与 SDK 陷阱清单。
 - v1.3.0 — 整合 CLAUDE.md LLM 行为准则。
-- v2.0.0 — 拆分文档：Agent.md 缩为门户（< 200 行），详细规范移至 `docs/`。
-
-
-
-# Behavioral guidelines 
-
-Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-specific instructions as needed.
-
-**Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
-
-## 1. Think Before Coding
-
-**Don't assume. Don't hide confusion. Surface tradeoffs.**
-
-Before implementing:
-- State your assumptions explicitly. If uncertain, ask.
-- If multiple interpretations exist, present them - don't pick silently.
-- If a simpler approach exists, say so. Push back when warranted.
-- If something is unclear, stop. Name what's confusing. Ask.
-
-## 2. Simplicity First
-
-**Minimum code that solves the problem. Nothing speculative.**
-
-- No features beyond what was asked.
-- No abstractions for single-use code.
-- No "flexibility" or "configurability" that wasn't requested.
-- No error handling for impossible scenarios.
-- If you write 200 lines and it could be 50, rewrite it.
-
-Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
-
-## 3. Surgical Changes
-
-**Touch only what you must. Clean up only your own mess.**
-
-When editing existing code:
-- Don't "improve" adjacent code, comments, or formatting.
-- Don't refactor things that aren't broken.
-- Match existing style, even if you'd do it differently.
-- If you notice unrelated dead code, mention it - don't delete it.
-
-When your changes create orphans:
-- Remove imports/variables/functions that YOUR changes made unused.
-- Don't remove pre-existing dead code unless asked.
-
-The test: Every changed line should trace directly to the user's request.
-
-## 4. Goal-Driven Execution
-
-**Define success criteria. Loop until verified.**
-
-Transform tasks into verifiable goals:
-- "Add validation" → "Write tests for invalid inputs, then make them pass"
-- "Fix the bug" → "Write a test that reproduces it, then make it pass"
-- "Refactor X" → "Ensure tests pass before and after"
-
-For multi-step tasks, state a brief plan:
-```
-1. [Step] → verify: [check]
-2. [Step] → verify: [check]
-3. [Step] → verify: [check]
-```
-
-Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
-
----
-
-**These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
+- v2.0.0 — 拆分文档（Agent.md → 门户，docs/ 详细规范）；host-agnostic 化配置系统（XDG 标准 + 项目根支持）。

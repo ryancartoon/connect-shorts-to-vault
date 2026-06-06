@@ -68,7 +68,7 @@ class Config(BaseSettings):
     model_config = SettingsConfigDict(
         env_prefix="CSHORTS_",
         env_nested_delimiter="__",
-        env_file=".env",
+        env_file=(".env", "secrets.env"),
         extra="ignore",
     )
 
@@ -102,20 +102,36 @@ class Config(BaseSettings):
 
 
 def _resolve_toml_path() -> Path | None:
-    """按优先级查找用户主配置文件."""
+    """按优先级查找 TOML 配置文件.
+
+    Host-agnostic resolution: XDG standard + project-root + env override.
+    """
+    # 1. env override (最高)
     env_path = os.environ.get("CSHORTS_CONFIG_PATH")
     if env_path:
         p = Path(env_path)
         if p.exists():
             return p
-    # 标准路径
-    candidates = [
-        Path.home() / ".openclaw" / "skills" / "connected-shorts" / "config.toml",
-        Path.home() / ".config" / "connected-shorts" / "config.toml",
-    ]
-    for c in candidates:
-        if c.exists():
-            return c
+
+    # 2. project-level: walk up from CWD to .git boundary
+    cwd = Path.cwd()
+    for dir_ in [cwd, *cwd.parents]:
+        for name in ("config.toml", ".connected-shorts.toml"):
+            p = dir_ / name
+            if p.exists():
+                return p
+        if (dir_ / ".git").exists():
+            break
+
+    # 3. user-level (XDG)
+    xdg_home = os.environ.get("XDG_CONFIG_HOME")
+    if xdg_home:
+        p = Path(xdg_home) / "connected-shorts" / "config.toml"
+    else:
+        p = Path.home() / ".config" / "connected-shorts" / "config.toml"
+    if p.exists():
+        return p
+
     return None
 
 

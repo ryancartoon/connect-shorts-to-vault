@@ -74,7 +74,7 @@ def _check_config() -> CheckResult:
             name="Config",
             ok=False,
             detail=str(exc),
-            fix_hint="cp examples/config.example.toml ~/.openclaw/skills/connected-shorts/config.toml",
+            fix_hint="cp examples/config.example.toml ~/.config/connected-shorts/config.toml",
         )
 
 

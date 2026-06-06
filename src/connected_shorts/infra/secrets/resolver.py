@@ -91,11 +91,16 @@ class SecretResolver:
         return bare.lower()
 
     def _read_from_secrets_file(self) -> str | None:
-        """Read a KEY=value line from secrets.env (project root or home config)."""
+        """Read a KEY=value line from secrets.env (project root or XDG config)."""
+        xdg_home = os.environ.get("XDG_CONFIG_HOME")
+        if xdg_home:
+            xdg_path = Path(xdg_home) / "connected-shorts" / "secrets.env"
+        else:
+            xdg_path = Path.home() / ".config" / "connected-shorts" / "secrets.env"
+
         paths = [
             Path.cwd() / "secrets.env",
-            Path.home() / ".openclaw" / "skills" / "connected-shorts" / "secrets.env",
-            Path.home() / ".config" / "connected-shorts" / "secrets.env",
+            xdg_path,
         ]
         for p in paths:
             if not p.exists():

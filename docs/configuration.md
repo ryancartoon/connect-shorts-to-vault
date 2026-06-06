@@ -1,6 +1,10 @@
 # Configuration — connected-shorts
 
-> 配置是这个项目最容易"长歪"的部分（路径散落、key 泄漏、本地能跑 OpenClaw 调不通）。本节是**强约定**。
+> 配置是这个项目最容易"长歪"的部分（路径散落、key 泄漏、不同 host 调不通）。本节是**强约定**。
+
+## 定位
+
+connected-shorts 是一个 **host-agnostic CLI Tool**。配置系统支持任何 Agent host（OpenClaw / nanobot / hermes / cron / 用户手敲），**不绑定任何特定 host**。所有 host 接入方式一致：通过环境变量注入。
 
 ## 三类配置 + 三个来源
 
@@ -12,31 +16,49 @@
 | **B. User Preferences**（用户偏好） | Vault 路径、模板选择、ASR provider | `config.toml` | ❌ 不进项目仓库 |
 | **C. Defaults**（出厂默认） | 重试次数、子进程超时基线 | 代码里的 `Config` 默认值 | ✅ 进 |
 
-## 配置文件位置（按优先级，高 → 低覆盖）
+## 配置加载顺序（按优先级，高 → 低覆盖）
+
+### 配置项（pydantic-settings 管）
 
 ```
 1. CLI 显式参数         （--vault, --config 等，最高优先级）
-2. 环境变量             CSHORTS_*
-3. 项目级 .env          ./.env                          （开发调试用，gitignore）
-4. 用户主配置 (TOML)    ~/.openclaw/skills/connected-shorts/config.toml   ★ 主战场
-5. XDG fallback         ~/.config/connected-shorts/config.toml   （非 OpenClaw 环境用）
-6. 代码内默认值
+2. 环境变量             CSHORTS_*                        （host 注入接口）
+3. env_file             ./.env  +  ./secrets.env          （开发场景）
+4. TOML 文件，按顺序：
+     a. $CSHORTS_CONFIG_PATH 指定文件                    （显式覆盖）
+     b. ./config.toml  +  向上递归至 .git 目录            （项目级）
+     c. $XDG_CONFIG_HOME/connected-shorts/config.toml    （用户级，默认 ~/.config/...）
+5. pydantic Field 默认值                               （代码内保底）
 ```
 
-**主战场**是 `~/.openclaw/skills/connected-shorts/config.toml`。约定：
-- 该路径**可被环境变量覆盖**：`CSHORTS_CONFIG_PATH=/some/where/config.toml`
-- 该文件**永远是 TOML**（不是 YAML、不是 JSON）
-- Secrets **绝不**写入此文件
+**说明**：
+- `env_file` 同时读取 `.env` 和 `secrets.env`（项目根），后者作为 development fallback
+- `XDG_CONFIG_HOME` 未设置时默认为 `~/.config`
+- 项目级 TOML 查找从 CWD 向上递归至 `.git` 边界，任何子项目都能用根目录的 `config.toml`
+
+### Secrets（SecretResolver 管，仅 SecretStr 字段触发）
+
+```
+1. 直接环境变量    CSHORTS_<NAME>                        （host 注入首选）
+2. CMD 环境变量    CSHORTS_<NAME>_CMD                     （接 1Password / pass / op）
+3. OS Keychain     service="connected-shorts"             （桌面用户首选）
+4. secrets.env 文件：
+     a. ./secrets.env                                    （项目根，开发用）
+     b. $XDG_CONFIG_HOME/connected-shorts/secrets.env     （用户级）
+5. → SecretsError(code="MISSING_SECRET")
+```
+
+**注意**：Secrets **绝不**写进 `config.toml`。env_file 里的 `.env` / `secrets.env` 不被视为 secrets 专用——它们只是 dotenv 文件。pydantic-settings 会加载其中所有 `CSHORTS_*` 字段。
 
 ## Secrets：API Key 的存放（强制规范）
 
 按以下顺序解析 API key（ASR、TikHub 等密钥同理）：
 
 ```
-1. 环境变量  CSHORTS_ASR_API_KEY           （OpenClaw 拉起子进程时注入，首选）
+1. 环境变量  CSHORTS_ASR__API_KEY           （任何 host 拉起子进程时注入，首选）
 2. 环境变量  CSHORTS_ASR_API_KEY_CMD       （指向一条 shell 命令，stdout 即 key）
-3. macOS Keychain  service="connected-shorts", account="asr.<provider>"
-4. 文件      ~/.openclaw/skills/connected-shorts/secrets.env   （chmod 600，gitignore）
+3. macOS Keychain  service="connected-shorts", account="asr"
+4. 文件      $XDG_CONFIG_HOME/connected-shorts/secrets.env   （chmod 600，gitignore）
 5. ❌ 没有就报错；绝不静默
 ```
 
@@ -52,11 +74,11 @@
 # 一次性写入
 security add-generic-password \
   -s "connected-shorts" \
-  -a "asr.openai" \
+  -a "asr.dashscope" \
   -w "sk-xxxxxxxx"
 
 # 程序内取（由 infra/secrets/keychain.py 封装）
-security find-generic-password -s "connected-shorts" -a "asr.openai" -w
+security find-generic-password -s "connected-shorts" -a "asr.dashscope" -w
 ```
 
 `CSHORTS_ASR_API_KEY_CMD` 的用法举例（更通用，兼容 1Password CLI、`pass` 等）：
@@ -160,7 +182,7 @@ class Config(BaseSettings):
     model_config = SettingsConfigDict(
         env_prefix="CSHORTS_",
         env_nested_delimiter="__",
-        env_file=".env",
+        env_file=(".env", "secrets.env"),
         extra="ignore",
     )
 
@@ -175,7 +197,7 @@ class Config(BaseSettings):
 
 ## 完整配置示例
 
-**主配置文件：`~/.openclaw/skills/connected-shorts/config.toml`**
+**用户级主配置文件：`~/.config/connected-shorts/config.toml`**
 
 ```toml
 work_dir = "/tmp/connected-shorts"
@@ -225,7 +247,7 @@ $ uv run python scripts/doctor.py
 Connected-Shorts Doctor
 ─────────────────────────────────────────────────
 ✓ Python 3.12.4
-✓ Config loaded     ~/.openclaw/skills/connected-shorts/config.toml
+✓ Config loaded     ~/.config/connected-shorts/config.toml
 ✓ Vault writable    /Users/ryan/Documents/ObsidianVault
 ✓ Work dir          /tmp/connected-shorts
 ✓ ffmpeg            /opt/homebrew/bin/ffmpeg (6.1.1)
@@ -245,7 +267,7 @@ Connected-Shorts Doctor
 
 ## 测试时如何注入配置
 
-测试**绝不**读真实 `~/.openclaw/`。统一用 fixture：
+测试**绝不**读真实用户配置目录。统一用 fixture：
 
 ```python
 @pytest.fixture
@@ -275,6 +297,6 @@ def real_asr_key() -> str:
   1. `src/connected_shorts/config.py` 的 pydantic 模型
   2. `examples/config.example.toml`
   3. 本文件（`docs/configuration.md`）
-  4. `SKILL.md`（仅当影响 OpenClaw 调用方式时）
+  4. `SKILL.md`（仅当影响子命令输入输出契约时）
 - 配置字段**重命名**或**删除** → 必须 ADR + 在 `Config` 里保留至少一个版本的 alias + 弃用日志
 - 任何字段类型变更 → 视为破坏性，必须 ADR

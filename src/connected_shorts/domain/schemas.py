@@ -76,7 +76,7 @@ class Transcript(BaseModel):
 
 
 class KnowledgeNote(BaseModel):
-    """write_note 子命令的输入 = OpenClaw 经过 ASR+LLM 后回填的结构化结果."""
+    """write_note 子命令的输入 = host Agent 经过 ASR+LLM 后回填的结构化结果."""
 
     source: VideoMetadata
     transcript: str
