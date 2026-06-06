@@ -1,7 +1,7 @@
 # connected-shorts - Claude Code 项目指南
 
 > 本文档帮助 Claude Code 理解本项目的架构、规范和开发流程。
-> 任何开发工作前请务必阅读 **Agent.md**——它是本项目的权威架构文档。
+> 任何开发工作前请务必阅读 **Agent.md**——它是项目门户，详细规范分散在 `docs/` 下。
 
 ## 项目身份
 
@@ -26,8 +26,17 @@
 
 ```
 connected-shorts/
-├── Agent.md                          # 【必读】权威架构文档
+├── Agent.md                          # 【必读】门户文档，详细规范指向 docs/
 ├── SKILL.md                          # OpenClaw Skill 入口定义
+├── docs/                             # 详细规范（架构/配置/契约/规范/路线图）
+│   ├── architecture.md
+│   ├── configuration.md
+│   ├── workflow.md
+│   ├── conventions.md
+│   ├── tech-choices.md
+│   ├── agent-collaboration.md
+│   ├── roadmap.md
+│   └── risks.md
 ├── pyproject.toml                    # uv 项目配置（唯一依赖来源）
 ├── ruff.toml                         # lint/format 配置
 ├── src/connected_shorts/
@@ -171,7 +180,16 @@ log.info("ingest.download.start", url=url, downloader=downloader.name)
 
 | 文件 | 用途 |
 |---|---|
-| **Agent.md** | 【必读】完整架构文档、演进路线、风险清单 |
+| **Agent.md** | 【必读】项目门户：身份、目录结构、关键文件速查、指向 docs/ |
+| **docs/architecture.md** | 分层架构、数据流 |
+| **docs/protocols-and-schemas.md** | 核心 Schema 与 Protocol 完整定义 |
+| **docs/workflow.md** | CLI 子命令 JSON 契约 |
+| **docs/configuration.md** | 配置体系、Secrets、ASR Provider 抽象 |
+| **docs/conventions.md** | typing/lint/test/log/git 规范、LLM 行为准则 |
+| **docs/tech-choices.md** | 技术选型表 + 拒绝清单 |
+| **docs/agent-collaboration.md** | 模块边界、ADR、Task 拆分 |
+| **docs/roadmap.md** | Phase 1-5 |
+| **docs/risks.md** | 风险与缓解 |
 | **SKILL.md** | OpenClaw Skill 定义，子命令契约 |
 | **domain/schemas.py** | 核心数据模型：VideoMetadata, RawDownload, KnowledgeNote |
 | **domain/protocols.py** | 核心协议：Downloader, AudioExtractor, AsrProvider, KnowledgeWriter, Index |
@@ -229,3 +247,69 @@ log.info("ingest.download.start", url=url, downloader=downloader.name)
 
 > **Agent.md 是权威**——任何与 Agent.md 冲突的代码/注释/文档以 Agent.md 为准。
 > 修改 Agent.md 中明确约定的结构/接口/规范时，必须同步更新 Agent.md。
+
+# CLAUDE.md
+
+Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-specific instructions as needed.
+
+**Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
+
+## 1. Think Before Coding
+
+**Don't assume. Don't hide confusion. Surface tradeoffs.**
+
+Before implementing:
+- State your assumptions explicitly. If uncertain, ask.
+- If multiple interpretations exist, present them - don't pick silently.
+- If a simpler approach exists, say so. Push back when warranted.
+- If something is unclear, stop. Name what's confusing. Ask.
+
+## 2. Simplicity First
+
+**Minimum code that solves the problem. Nothing speculative.**
+
+- No features beyond what was asked.
+- No abstractions for single-use code.
+- No "flexibility" or "configurability" that wasn't requested.
+- No error handling for impossible scenarios.
+- If you write 200 lines and it could be 50, rewrite it.
+
+Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
+
+## 3. Surgical Changes
+
+**Touch only what you must. Clean up only your own mess.**
+
+When editing existing code:
+- Don't "improve" adjacent code, comments, or formatting.
+- Don't refactor things that aren't broken.
+- Match existing style, even if you'd do it differently.
+- If you notice unrelated dead code, mention it - don't delete it.
+
+When your changes create orphans:
+- Remove imports/variables/functions that YOUR changes made unused.
+- Don't remove pre-existing dead code unless asked.
+
+The test: Every changed line should trace directly to the user's request.
+
+## 4. Goal-Driven Execution
+
+**Define success criteria. Loop until verified.**
+
+Transform tasks into verifiable goals:
+- "Add validation" → "Write tests for invalid inputs, then make them pass"
+- "Fix the bug" → "Write a test that reproduces it, then make it pass"
+- "Refactor X" → "Ensure tests pass before and after"
+
+For multi-step tasks, state a brief plan:
+```
+1. [Step] → verify: [check]
+2. [Step] → verify: [check]
+3. [Step] → verify: [check]
+```
+
+Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
+
+---
+
+**These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
