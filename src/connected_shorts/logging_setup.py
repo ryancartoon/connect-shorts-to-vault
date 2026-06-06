@@ -9,12 +9,20 @@ from __future__ import annotations
 
 import logging
 import logging.handlers
+import secrets
 import sys
 from collections.abc import MutableMapping
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 import structlog
+
+
+class LoggingInfo(NamedTuple):
+    """Info returned by configure_logging for CLI to surface to user."""
+
+    log_file: Path | None
+    session_id: str
 
 
 def _redact_key(
@@ -33,12 +41,34 @@ def _redact_key(
     return event_dict
 
 
-def configure_logging(log_level: str = "INFO", log_dir: Path | None = None) -> None:
+def _make_session_processor(session_id: str) -> Any:
+    """Build a structlog processor that injects session_id into every event."""
+
+    def _add_session(
+        _logger: Any,
+        _method_name: str,
+        event_dict: MutableMapping[str, Any],
+    ) -> MutableMapping[str, Any]:
+        event_dict.setdefault("session_id", session_id)
+        return event_dict
+
+    return _add_session
+
+
+def configure_logging(log_level: str = "INFO", log_dir: Path | None = None) -> LoggingInfo:
     """Configure structlog and stdlib logging for the skill.
 
     Logs go to stderr as JSON lines.  If *log_dir* is given they also go to
     a rotating JSON file (``connected-shorts.log``) under that directory.
+
+    Every event is tagged with a per-process ``session_id`` (6-char hex) so
+    a single CLI invocation can be grep'd out of a shared log file.
+
+    Returns:
+        LoggingInfo(log_file, session_id).
     """
+    session_id = secrets.token_hex(3)  # 6 hex chars, ~16M values, collision-safe per-day
+
     structlog.configure(
         processors=[
             structlog.stdlib.filter_by_level,
@@ -48,6 +78,7 @@ def configure_logging(log_level: str = "INFO", log_dir: Path | None = None) -> N
             structlog.processors.TimeStamper(fmt="iso"),
             structlog.processors.StackInfoRenderer(),
             structlog.processors.format_exc_info,
+            _make_session_processor(session_id),
             _redact_key,
             structlog.processors.JSONRenderer(),
         ],
@@ -67,11 +98,13 @@ def configure_logging(log_level: str = "INFO", log_dir: Path | None = None) -> N
     handler.setFormatter(fmt)
     root.addHandler(handler)
 
+    log_file: Path | None = None
     if log_dir is not None:
         log_dir = log_dir.expanduser().resolve()
         log_dir.mkdir(parents=True, exist_ok=True)
+        log_file = log_dir / "connected-shorts.log"
         file_handler = logging.handlers.RotatingFileHandler(
-            log_dir / "connected-shorts.log",
+            log_file,
             maxBytes=10 * 1024 * 1024,  # 10 MB
             backupCount=5,
         )
@@ -79,3 +112,4 @@ def configure_logging(log_level: str = "INFO", log_dir: Path | None = None) -> N
         root.addHandler(file_handler)
 
     root.setLevel(level)
+    return LoggingInfo(log_file=log_file, session_id=session_id)

@@ -257,6 +257,7 @@ dependencies = [
     { name = "pydantic" },
     { name = "pydantic-settings" },
     { name = "structlog" },
+    { name = "tikhub" },
     { name = "typer" },
 ]
 
@@ -287,6 +288,7 @@ requires-dist = [
     { name = "pydantic", specifier = ">=2.7,<3.0" },
     { name = "pydantic-settings", specifier = ">=2.2,<3.0" },
     { name = "structlog", specifier = ">=24.1,<26.0" },
+    { name = "tikhub", specifier = ">=2.1.1" },
     { name = "typer", specifier = ">=0.12,<1.0" },
 ]
 provides-extras = ["local-asr"]
@@ -1445,6 +1447,21 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/ef/52/9ba0f43b686e7f3ddfeaa78ac3af750292662284b3661e91ad5494f21dbc/structlog-25.5.0.tar.gz", hash = "sha256:098522a3bebed9153d4570c6d0288abf80a031dfdb2048d59a49e9dc2190fc98", size = 1460830, upload-time = "2025-10-27T08:28:23.028Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/a8/45/a132b9074aa18e799b891b91ad72133c98d8042c70f6240e4c5f9dabee2f/structlog-25.5.0-py3-none-any.whl", hash = "sha256:a8453e9b9e636ec59bd9e79bbd4a72f025981b3ba0f5837aebf48f02f37a7f9f", size = 72510, upload-time = "2025-10-27T08:28:21.535Z" },
+]
+
+[[package]]
+name = "tikhub"
+version = "2.1.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "anyio" },
+    { name = "httpx" },
+    { name = "pydantic" },
+    { name = "typer" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/2a/0c/9841c05c6073c200a8436778a29401e681d8ba03a77ec27226abf9825eb3/tikhub-2.1.1.tar.gz", hash = "sha256:5f6d1522ff0219fb8acda4cf9c5e806b96bb467e7062421d22032097aa580189", size = 115017, upload-time = "2026-04-13T00:53:06.229Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/30/a8/c5f33d8f6c511e551fa088a812156b1915b334d4bd8f5db254679386d52c/tikhub-2.1.1-py3-none-any.whl", hash = "sha256:90f5af614c364a3bf81f4cc46b86b38be825767c05ebc91e1f8e7e4dc34f03d9", size = 149898, upload-time = "2026-04-13T00:53:04.904Z" },
 ]
 
 [[package]]

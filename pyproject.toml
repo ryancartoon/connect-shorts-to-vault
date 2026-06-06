@@ -59,6 +59,7 @@ dependencies = [
     # NOTE: ffmpeg / yt-dlp / douyin-downloader are external binaries,
     # NOT Python deps. Resolved at runtime via PATH or config.toml.
     # See Agent.md §6.6.4.
+    "tikhub>=2.1.1",
 ]
 
 [project.optional-dependencies]
@@ -68,7 +69,7 @@ local-asr = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/ryan/connected-shorts"
+Homepage = "https://github.com/ryancartoon/connected-shorts"
 
 # Each script becomes a console entry point. SKILL.md invokes them via
 # `uv run cshorts-<name>` so OpenClaw doesn't need to know our package layout.

@@ -25,6 +25,7 @@ class DownloaderConfig(BaseModel):
     vendor_dir: Path | None = None
     timeout_seconds: int = 120
     extra_args: list[str] = Field(default_factory=list)
+    cache_dir: Path | None = None
 
 
 class AsrRetryConfig(BaseModel):

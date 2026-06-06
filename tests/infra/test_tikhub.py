@@ -1,0 +1,380 @@
+"""Unit tests for TikHubDownloader.
+
+Layer: infra  |  Uses mocking for TikHub SDK and httpx.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+from unittest.mock import AsyncMock, MagicMock, patch
+
+import pytest
+
+from connected_shorts.config import DownloaderConfig
+from connected_shorts.domain.schemas import RawDownload
+from connected_shorts.errors import DownloaderError
+from connected_shorts.infra.downloaders.tikhub import TikHubDownloader
+
+
+class TestTikHubDownloaderCanHandle:
+    def test_handles_tiktok(self) -> None:
+        d = TikHubDownloader()
+        assert d.can_handle("https://www.tiktok.com/@user/video/123456")
+
+    def test_handles_xiaohongshu(self) -> None:
+        d = TikHubDownloader()
+        assert d.can_handle("https://www.xiaohongshu.com/explore/abc123")
+        assert d.can_handle("https://xhslink.com/a/bc")
+
+    def test_handles_instagram(self) -> None:
+        d = TikHubDownloader()
+        assert d.can_handle("https://www.instagram.com/reel/abc123")
+
+    def test_handles_twitter(self) -> None:
+        d = TikHubDownloader()
+        assert d.can_handle("https://twitter.com/user/status/123456")
+        assert d.can_handle("https://x.com/user/status/123456")
+
+    def test_handles_youtube(self) -> None:
+        d = TikHubDownloader()
+        assert d.can_handle("https://www.youtube.com/shorts/abc123")
+        assert d.can_handle("https://youtu.be/abc123")
+
+    def test_handles_douyin(self) -> None:
+        # TikHub is now the default for douyin too
+        d = TikHubDownloader()
+        assert d.can_handle("https://v.douyin.com/abc123")
+
+    def test_rejects_unknown(self) -> None:
+        d = TikHubDownloader()
+        assert not d.can_handle("https://example.com/video/123")
+
+
+class TestTikHubDownloaderDownload:
+    @pytest.fixture
+    def downloader(self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> TikHubDownloader:
+        monkeypatch.setenv("TIKHUB_API_KEY", "test-key")
+        return TikHubDownloader(DownloaderConfig(cache_dir=tmp_path / "cache"))
+
+    @pytest.mark.asyncio
+    async def test_download_no_api_key(self, tmp_path: Path) -> None:
+        downloader = TikHubDownloader()
+        with pytest.raises(DownloaderError) as exc_info:
+            await downloader.download("https://www.tiktok.com/@user/video/123", tmp_path)
+        assert exc_info.value.info.code == "TIKHUB_API_KEY_MISSING"
+
+    @pytest.mark.asyncio
+    async def test_download_success(
+        self,
+        downloader: TikHubDownloader,
+        tmp_path: Path,
+    ) -> None:
+        mock_response_data: dict[str, Any] = {
+            "code": 200,
+            "data": {
+                "video_id": "vid123",
+                "title": "Test Video",
+                "desc": "A test video #fun",
+                "author": {"nickname": "TestAuthor", "uid": "uid123"},
+                "duration": 15,
+                "cover_url": "https://example.com/cover.jpg",
+                "video_url": "https://example.com/video.mp4",
+            },
+        }
+
+        # Mock AsyncTikHub client
+        mock_client = AsyncMock()
+        mock_client.__aenter__ = AsyncMock(return_value=mock_client)
+        mock_client.__aexit__ = AsyncMock(return_value=None)
+        mock_client.hybrid_parsing.video_data = AsyncMock(return_value=mock_response_data)
+
+        # Mock httpx download
+        mock_http_response = MagicMock()
+        mock_http_response.content = b"fake video bytes"
+        mock_http_response.raise_for_status = MagicMock()
+
+        with (
+            patch(
+                "connected_shorts.infra.downloaders.tikhub.AsyncTikHub",
+                return_value=mock_client,
+            ) as mock_tikhub_class,
+            patch(
+                "connected_shorts.infra.downloaders.tikhub.httpx.AsyncClient",
+            ) as mock_http_class,
+        ):
+            mock_http_instance = AsyncMock()
+            mock_http_instance.get = AsyncMock(return_value=mock_http_response)
+            mock_http_instance.__aenter__ = AsyncMock(return_value=mock_http_instance)
+            mock_http_instance.__aexit__ = AsyncMock(return_value=None)
+            mock_http_class.return_value = mock_http_instance
+
+            result = await downloader.download("https://www.tiktok.com/@user/video/123", tmp_path)
+
+            # Verify TikHub client was called
+            mock_tikhub_class.assert_called_once_with(api_key="test-key")
+            mock_client.hybrid_parsing.video_data.assert_awaited_once_with(
+                url="https://www.tiktok.com/@user/video/123"
+            )
+
+            # Verify result
+            assert isinstance(result, RawDownload)
+            assert result.metadata.video_id == "vid123"
+            assert result.metadata.title == "Test Video"
+            assert result.metadata.author == "TestAuthor"
+            assert result.metadata.author_id == "uid123"
+            assert result.metadata.duration_seconds == 15
+            assert result.metadata.platform == "tiktok"
+            assert result.metadata.tags == ["fun"]
+            assert result.downloader.startswith("tikhub@")
+            assert result.video_path.exists()
+            assert result.video_path.read_bytes() == b"fake video bytes"
+
+    @pytest.mark.asyncio
+    async def test_download_no_video_url(
+        self,
+        downloader: TikHubDownloader,
+        tmp_path: Path,
+    ) -> None:
+        mock_response_data = {
+            "code": 200,
+            "data": {
+                "title": "No video",
+                "author": "Someone",
+            },
+        }
+
+        mock_client = AsyncMock()
+        mock_client.__aenter__ = AsyncMock(return_value=mock_client)
+        mock_client.__aexit__ = AsyncMock(return_value=None)
+        mock_client.hybrid_parsing.video_data = AsyncMock(return_value=mock_response_data)
+
+        with patch(
+            "connected_shorts.infra.downloaders.tikhub.AsyncTikHub",
+            return_value=mock_client,
+        ):
+            with pytest.raises(DownloaderError) as exc_info:
+                await downloader.download("https://www.tiktok.com/@user/video/123", tmp_path)
+            assert exc_info.value.info.code == "TIKHUB_NO_VIDEO_URL"
+
+    @pytest.mark.asyncio
+    async def test_download_api_error(
+        self,
+        downloader: TikHubDownloader,
+        tmp_path: Path,
+    ) -> None:
+        from tikhub._errors import TikHubAuthError
+
+        mock_client = AsyncMock()
+        mock_client.__aenter__ = AsyncMock(return_value=mock_client)
+        mock_client.__aexit__ = AsyncMock(return_value=None)
+        mock_client.hybrid_parsing.video_data = AsyncMock(
+            side_effect=TikHubAuthError(
+                "Unauthorized",
+                status_code=401,
+                method="GET",
+                url="https://api.tikhub.io/api/v1/hybrid/video_data",
+            )
+        )
+
+        with patch(
+            "connected_shorts.infra.downloaders.tikhub.AsyncTikHub",
+            return_value=mock_client,
+        ):
+            with pytest.raises(DownloaderError) as exc_info:
+                await downloader.download("https://www.tiktok.com/@user/video/123", tmp_path)
+            assert exc_info.value.info.code == "TIKHUB_API_ERROR"
+            assert exc_info.value.info.context["status_code"] == 401
+
+    @pytest.mark.asyncio
+    async def test_download_http_error(
+        self,
+        downloader: TikHubDownloader,
+        tmp_path: Path,
+    ) -> None:
+        import httpx
+
+        mock_response_data = {
+            "code": 200,
+            "data": {
+                "video_url": "https://example.com/video.mp4",
+            },
+        }
+
+        mock_client = AsyncMock()
+        mock_client.__aenter__ = AsyncMock(return_value=mock_client)
+        mock_client.__aexit__ = AsyncMock(return_value=None)
+        mock_client.hybrid_parsing.video_data = AsyncMock(return_value=mock_response_data)
+
+        mock_http_response = MagicMock()
+        mock_http_response.raise_for_status = MagicMock(
+            side_effect=httpx.HTTPStatusError(
+                "Not Found",
+                request=MagicMock(),
+                response=MagicMock(status_code=404),
+            )
+        )
+
+        with (
+            patch(
+                "connected_shorts.infra.downloaders.tikhub.AsyncTikHub",
+                return_value=mock_client,
+            ),
+            patch(
+                "connected_shorts.infra.downloaders.tikhub.httpx.AsyncClient",
+            ) as mock_http_class,
+        ):
+            mock_http_instance = AsyncMock()
+            mock_http_instance.get = AsyncMock(return_value=mock_http_response)
+            mock_http_instance.__aenter__ = AsyncMock(return_value=mock_http_instance)
+            mock_http_instance.__aexit__ = AsyncMock(return_value=None)
+            mock_http_class.return_value = mock_http_instance
+
+            with pytest.raises(DownloaderError) as exc_info:
+                await downloader.download("https://www.tiktok.com/@user/video/123", tmp_path)
+            assert exc_info.value.info.code == "TIKHUB_VIDEO_DOWNLOAD_HTTP_ERROR"
+
+    @pytest.mark.asyncio
+    async def test_download_millisecond_duration(
+        self,
+        downloader: TikHubDownloader,
+        tmp_path: Path,
+    ) -> None:
+        mock_response_data = {
+            "code": 200,
+            "data": {
+                "video_id": "vid456",
+                "duration": 15000,  # milliseconds
+                "video_url": "https://example.com/video.mp4",
+            },
+        }
+
+        mock_client = AsyncMock()
+        mock_client.__aenter__ = AsyncMock(return_value=mock_client)
+        mock_client.__aexit__ = AsyncMock(return_value=None)
+        mock_client.hybrid_parsing.video_data = AsyncMock(return_value=mock_response_data)
+
+        mock_http_response = MagicMock()
+        mock_http_response.content = b"fake"
+        mock_http_response.raise_for_status = MagicMock()
+
+        with (
+            patch(
+                "connected_shorts.infra.downloaders.tikhub.AsyncTikHub",
+                return_value=mock_client,
+            ),
+            patch(
+                "connected_shorts.infra.downloaders.tikhub.httpx.AsyncClient",
+            ) as mock_http_class,
+        ):
+            mock_http_instance = AsyncMock()
+            mock_http_instance.get = AsyncMock(return_value=mock_http_response)
+            mock_http_instance.__aenter__ = AsyncMock(return_value=mock_http_instance)
+            mock_http_instance.__aexit__ = AsyncMock(return_value=None)
+            mock_http_class.return_value = mock_http_instance
+
+            result = await downloader.download("https://www.tiktok.com/@user/video/456", tmp_path)
+
+            assert result.metadata.duration_seconds == 15
+
+    @pytest.mark.asyncio
+    async def test_download_nested_data_response(
+        self,
+        downloader: TikHubDownloader,
+        tmp_path: Path,
+    ) -> None:
+        # Some TikHub responses may not wrap in 'data' key
+        mock_response_data = {
+            "video_id": "vid789",
+            "title": "Direct",
+            "video_url": "https://example.com/video.mp4",
+        }
+
+        mock_client = AsyncMock()
+        mock_client.__aenter__ = AsyncMock(return_value=mock_client)
+        mock_client.__aexit__ = AsyncMock(return_value=None)
+        mock_client.hybrid_parsing.video_data = AsyncMock(return_value=mock_response_data)
+
+        mock_http_response = MagicMock()
+        mock_http_response.content = b"fake"
+        mock_http_response.raise_for_status = MagicMock()
+
+        with (
+            patch(
+                "connected_shorts.infra.downloaders.tikhub.AsyncTikHub",
+                return_value=mock_client,
+            ),
+            patch(
+                "connected_shorts.infra.downloaders.tikhub.httpx.AsyncClient",
+            ) as mock_http_class,
+        ):
+            mock_http_instance = AsyncMock()
+            mock_http_instance.get = AsyncMock(return_value=mock_http_response)
+            mock_http_instance.__aenter__ = AsyncMock(return_value=mock_http_instance)
+            mock_http_instance.__aexit__ = AsyncMock(return_value=None)
+            mock_http_class.return_value = mock_http_instance
+
+            result = await downloader.download("https://www.tiktok.com/@user/video/789", tmp_path)
+
+            assert result.metadata.video_id == "vid789"
+            assert result.metadata.title == "Direct"
+
+
+class TestTikHubDownloaderContract:
+    """Contract tests for TikHubDownloader."""
+
+    @pytest.fixture
+    def downloader(self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> TikHubDownloader:
+        monkeypatch.setenv("TIKHUB_API_KEY", "test-key")
+        return TikHubDownloader(DownloaderConfig(cache_dir=tmp_path / "cache"))
+
+    def test_name_is_set(self, downloader: TikHubDownloader) -> None:
+        assert downloader.name == "tikhub"
+
+    def test_can_handle_returns_bool(self, downloader: TikHubDownloader) -> None:
+        result = downloader.can_handle("https://www.tiktok.com/@user/video/123")
+        assert isinstance(result, bool)
+
+    @pytest.mark.asyncio
+    async def test_download_returns_raw_download(
+        self,
+        downloader: TikHubDownloader,
+        tmp_path: Path,
+    ) -> None:
+        mock_response_data = {
+            "code": 200,
+            "data": {
+                "video_id": "vid123",
+                "video_url": "https://example.com/video.mp4",
+            },
+        }
+
+        mock_client = AsyncMock()
+        mock_client.__aenter__ = AsyncMock(return_value=mock_client)
+        mock_client.__aexit__ = AsyncMock(return_value=None)
+        mock_client.hybrid_parsing.video_data = AsyncMock(return_value=mock_response_data)
+
+        mock_http_response = MagicMock()
+        mock_http_response.content = b"fake"
+        mock_http_response.raise_for_status = MagicMock()
+
+        with (
+            patch(
+                "connected_shorts.infra.downloaders.tikhub.AsyncTikHub",
+                return_value=mock_client,
+            ),
+            patch(
+                "connected_shorts.infra.downloaders.tikhub.httpx.AsyncClient",
+            ) as mock_http_class,
+        ):
+            mock_http_instance = AsyncMock()
+            mock_http_instance.get = AsyncMock(return_value=mock_http_response)
+            mock_http_instance.__aenter__ = AsyncMock(return_value=mock_http_instance)
+            mock_http_instance.__aexit__ = AsyncMock(return_value=None)
+            mock_http_class.return_value = mock_http_instance
+
+            result = await downloader.download("https://www.tiktok.com/@user/video/123", tmp_path)
+            assert isinstance(result, RawDownload)
+            assert result.metadata is not None
+            assert result.video_path is not None
+            assert result.downloader is not None
