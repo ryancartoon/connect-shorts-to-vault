@@ -16,11 +16,11 @@ from connected_shorts.config import Config
 from connected_shorts.domain.protocols import AsrProvider, AudioExtractor
 from connected_shorts.domain.schemas import AudioFile, RawDownload, Transcript
 from connected_shorts.errors import AsrError, ConfigError
-from connected_shorts.infra.asr.chunker import chunk_audio_if_needed
 from connected_shorts.infra.asr.dashscope_qwen import DashscopeQwenAsrProvider
 from connected_shorts.infra.asr.groq_whisper import GroqWhisperAsrProvider
 from connected_shorts.infra.asr.openai_whisper import OpenAiWhisperAsrProvider
 from connected_shorts.infra.asr.siliconflow_whisper import SiliconflowWhisperAsrProvider
+from connected_shorts.infra.audio.chunker import chunk_audio_if_needed
 from connected_shorts.infra.audio.ffmpeg import FfmpegAudioExtractor
 from connected_shorts.infra.downloaders._registry import create_default_router
 from connected_shorts.infra.downloaders.router import Router

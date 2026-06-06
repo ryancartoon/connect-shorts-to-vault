@@ -107,7 +107,7 @@ language = "zh"
 # Hard timeout for a single ASR request (seconds).
 timeout_seconds = 300
 
-# Audio larger than this triggers chunking (infra/asr/chunker.py).
+# Audio larger than this triggers chunking (infra/audio/chunker.py).
 # Notes:
 #   - openai-compat group: keep ≤ 25 (OpenAI's documented limit)
 #   - dashscope_qwen with file://: SDK uploads to OSS, hard limit ~100 MB / model;

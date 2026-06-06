@@ -65,8 +65,9 @@ connected-shorts/
 │       │   ├── _registry.py          # 默认下载器注册
 │       │   ├── douyin.py             # Douyin 下载器
 │       │   └── ytdlp.py              # yt-dlp 通用下载器
-│       ├── audio/                    # 音频提取
-│       │   └── ffmpeg.py             # ffmpeg 适配器
+│       ├── audio/                    # 音频处理
+│       │   ├── ffmpeg.py             # ffmpeg 抽音频
+│       │   └── chunker.py            # 大音频切片
 │       ├── asr/                      # ASR 提供者
 │       │   ├── base.py               # ASR 基类
 │       │   ├── openai_compat.py      # OpenAI 兼容基类
@@ -74,7 +75,6 @@ connected-shorts/
 │       │   ├── groq_whisper.py       # Groq Whisper
 │       │   ├── siliconflow_whisper.py # SiliconFlow Whisper
 │       │   ├── dashscope_qwen.py     # 阿里 Dashscope Qwen（官方 SDK）
-│       │   └── chunker.py            # 大音频切片
 │       ├── secrets/                  # 密钥解析
 │       │   ├── resolver.py           # 密钥解析链
 │       │   └── keychain.py           # macOS Keychain 封装

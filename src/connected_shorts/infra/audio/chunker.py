@@ -1,7 +1,8 @@
-"""Audio chunking for large files before ASR upload.
+"""Audio chunking for large files (e.g. before ASR upload).
 
 Layer: infra  |  Exports: chunk_audio_if_needed.
 Uses ffmpeg to split by duration when file size exceeds threshold.
+Independent of any ASR provider — just operates on AudioFile.
 """
 
 from __future__ import annotations
