@@ -21,7 +21,7 @@
 #      CLI flags  >  CSHORTS_* env  >  ./.env  >  this file  >  code defaults
 #
 #  Env var nesting uses double-underscore:
-#      CSHORTS_ASR__PROVIDER=groq_whisper
+#      CSHORTS_ASR__PROVIDER=dashscope_qwen
 #      CSHORTS_OUTPUT__DIR=/path/to/notes
 # ─────────────────────────────────────────────────────────────────────────────
 
@@ -73,28 +73,19 @@ month_template = "month.md.j2"
 
 [asr]
 # One of:
-#   dashscope_qwen       — Alibaba Dashscope (qwen3-asr-flash). China-first, great Chinese ASR.   ★ default
-#   openai_whisper       — OpenAI whisper-1 / gpt-4o-transcribe
-#   groq_whisper         — Groq whisper-large-v3 (fast, OpenAI-compatible)
-#   siliconflow_whisper  — SiliconFlow / other OpenAI-compatible endpoints
+#   dashscope_qwen       — Alibaba Dashscope (qwen3-asr-flash). Recommended.   ★ default
+#   local_whisper        — faster-whisper local inference. (Phase 2, planned)
 provider = "dashscope_qwen"
 
 # Model name. Provider-specific:
 #   dashscope_qwen       → "qwen3-asr-flash" (recommended) | "qwen-audio-turbo" | "qwen2-audio-instruct"
-#   openai_whisper       → "whisper-1" | "gpt-4o-transcribe" | "gpt-4o-mini-transcribe"
-#   groq_whisper         → "whisper-large-v3" | "whisper-large-v3-turbo"
-#   siliconflow_whisper  → "FunAudioLLM/SenseVoiceSmall"
 model = "qwen3-asr-flash"
 
-# Endpoint override. Provider-specific behavior:
+# Endpoint override (dashscope_qwen only).
 #   dashscope_qwen       → sets dashscope.base_http_api_url (use the intl endpoint outside China)
-#   openai-compat group  → base URL for /audio/transcriptions
 # Examples:
-#   base_url = "https://dashscope.aliyuncs.com/api/v1/"          # default for dashscope_qwen
-#   base_url = "https://dashscope-intl.aliyuncs.com/api/v1/"     # dashscope international
-#   base_url = "https://api.openai.com/v1"
-#   base_url = "https://api.groq.com/openai/v1"
-#   base_url = "https://api.siliconflow.cn/v1"
+#   base_url = "https://dashscope.aliyuncs.com/api/v1/"          # default
+#   base_url = "https://dashscope-intl.aliyuncs.com/api/v1/"     # international
 # base_url = ""
 
 # Language hint. Use ISO-639-1 ("zh", "en", "ja", ...) or "auto".
@@ -105,10 +96,8 @@ language = "zh"
 timeout_seconds = 300
 
 # Audio larger than this triggers chunking (infra/audio/chunker.py).
-# Notes:
-#   - openai-compat group: keep ≤ 25 (OpenAI's documented limit)
-#   - dashscope_qwen with file://: SDK uploads to OSS, hard limit ~100 MB / model;
-#     still recommended to chunk for reliability on long videos.
+# dashscope_qwen with file://: SDK uploads to OSS, hard limit ~100 MB / model;
+# still recommended to chunk for reliability on long videos.
 max_audio_mb = 25
 
 # Provider-specific overrides go here. Merged into the API call as-is.
@@ -116,11 +105,6 @@ max_audio_mb = 25
 #   [asr.extra_options.asr_options]
 #   enable_lid = true       # language identification (default true)
 #   enable_itn = true       # inverse text normalization (numbers, dates)
-#
-# Example for openai-compat:
-#   [asr.extra_options]
-#   prompt = "Domain glossary: Transformer, attention, embedding..."
-#   temperature = 0.0
 
 # Retry policy for transient ASR failures (rate limit, 5xx, network).
 [asr.retry]

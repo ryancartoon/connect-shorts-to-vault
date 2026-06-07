@@ -72,12 +72,8 @@ connected-shorts/
 │       │   ├── ffmpeg.py             # ffmpeg 抽音频
 │       │   └── chunker.py            # 大音频切片
 │       ├── asr/                      # ASR 提供者
-│       │   ├── base.py               # ASR 基类
-│       │   ├── openai_compat.py      # OpenAI 兼容基类
-│       │   ├── openai_whisper.py     # OpenAI Whisper
-│       │   ├── groq_whisper.py       # Groq Whisper
-│       │   ├── siliconflow_whisper.py # SiliconFlow Whisper
-│       │   ├── dashscope_qwen.py     # 阿里 Dashscope Qwen（官方 SDK）
+│       │   ├── base.py               # ASR 基类（含重试 + structured logging）
+│       │   └── dashscope_qwen.py     # 阿里 Dashscope Qwen（官方 SDK）
 │       ├── secrets/                  # 密钥解析
 │       │   ├── resolver.py           # 密钥解析链
 │       │   └── keychain.py           # macOS Keychain 封装

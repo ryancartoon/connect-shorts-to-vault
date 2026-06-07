@@ -42,7 +42,8 @@
 - ❌ 常驻进程 / Daemon / Watcher
 - ⚠️ ASR 客户端允许引入，但必须通过 `AsrProvider` 协议封装
 
-已批准 ASR 依赖：`httpx`（OpenAI 兼容族）、`dashscope`（阿里通义千问 ASR）、`tikhub`（视频下载多平台 API）。
+已批准 ASR 依赖：`dashscope`（阿里通义千问 ASR，唯一默认 provider）、`tikhub`（视频下载多平台 API）。
+未来扩展 ASR provider：继承 `base.py:BaseAsrProvider`，实现 `_do_transcribe`，在 `app/ingest_url.py` 工厂注册即可。
 
 ---
 
@@ -76,7 +77,7 @@ connected-shorts/
 │   ├── infra/                     ← 适配器实现
 │   │   ├── downloaders/           ← tikhub / douyin / ytdlp
 │   │   ├── audio/                 ← ffmpeg
-│   │   ├── asr/                   ← openai / groq / siliconflow / dashscope
+│   │   ├── asr/                   ← dashscope（默认）；扩展新 provider 继承 base.py 即可
 │   │   ├── secrets/               ← 密钥解析链
 │   │   ├── storage/               ← obsidian / index_jsonl
 │   │   └── process/               ← 子进程封装 + 重试

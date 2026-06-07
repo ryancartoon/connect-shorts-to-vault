@@ -11,7 +11,7 @@
 | 数据建模 | **pydantic v2** | ≥2.7 | 跨边界类型安全、JSON 序列化、配置一站式 | 不换 |
 | 配置 | **pydantic-settings** | ≥2.2 | 与 pydantic 同源，env / `.env` / TOML 统一 | 不换 |
 | 异步子进程 | **asyncio.subprocess**（stdlib） | — | 唯一的子进程调用场景，无需第三方 | 不换 |
-| HTTP | **httpx** | ≥0.27 | 仅 infra/downloaders 与 ASR OpenAI 兼容组用 | 不换 |
+| HTTP | **httpx** | ≥0.27 | 仅 infra/downloaders（TikHub 视频下载 HTTP 调用） | 不换 |
 | 模板 | **Jinja2** | ≥3.1 | Markdown 模板渲染事实标准 | 不换 |
 | 日志 | **structlog** | ≥24 | 结构化日志、JSON 输出适合被 host Agent 采集 | 不换 |
 | CLI | **typer** | ≥0.12 | 自动 `--help`、类型驱动 | 不换 |
@@ -19,8 +19,7 @@
 | 视频下载（多平台） | **TikHub-API-Python-SDK** | ≥2.1 | 一个 API 覆盖 douyin/tiktok/xhs/instagram/twitter/youtube/kuaishou/weibo | API 不可用时降级 |
 | 视频下载（抖音备选） | **jiji262/douyin-downloader** | 子进程 | TikHub fallback | 抖音改版严重时切 yt-dlp |
 | 视频下载（通用兜底） | **yt-dlp** | 子进程 | B 站 / YouTube Shorts / 小红书部分支持 | 不换 |
-| ASR — OpenAI 兼容族 | **httpx** | 同上 | openai/groq/siliconflow 共用 | 不换 |
-| ASR — Dashscope | **dashscope SDK** | ≥1.20 | 非 OpenAI 兼容；SDK 处理 OSS 上传 | 不换 |
+| ASR — Dashscope | **dashscope SDK** | ≥1.20 | SDK 处理 OSS 上传；非 OpenAI 兼容 | 不换 |
 | Secrets 取数 | **stdlib `subprocess`** + macOS `security` | — | Keychain / 1Password CLI / pass 均走 `*_API_KEY_CMD` 接口 | 不换 |
 | TOML 解析 | **stdlib `tomllib`** | 3.11+ | Python 内置，无需 `tomli` | 不换 |
 | 音频抽取 | **ffmpeg** | 子进程 | 事实标准 | 不换 |

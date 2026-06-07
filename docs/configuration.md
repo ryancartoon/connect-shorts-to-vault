@@ -116,15 +116,8 @@ ASR 由本项目调用，**必须**走 Provider 协议，禁止散落。
 
 | Provider | 用什么 | 调用形态 | 何时选 |
 |---|---|---|---|
-| `openai_whisper` | OpenAI `audio/transcriptions` | httpx 直连 | OpenAI 账号，质量稳 |
-| `groq_whisper` | Groq `whisper-large-v3` | httpx 直连 | 速度 10x，价格更低 |
-| `siliconflow_whisper` | 硅基流动等国内端点 | httpx 直连 | 国内网络优先 |
-| `dashscope_qwen` | Dashscope `MultiModalConversation` | **官方 SDK** | **国内默认推荐** |
-| `local_whisper`（预留） | `faster-whisper` | 本地推理 | 离线 / 隐私敏感 |
-
-**架构分组**：
-- **OpenAI 兼容组**（前三个）共享 `infra/asr/openai_compat.py` 基类。
-- **Dashscope 独立实现**：API 形态完全不同，独立成 `dashscope_qwen.py`。
+| `dashscope_qwen` | Dashscope `MultiModalConversation` | **官方 SDK** | **唯一默认推荐** |
+| `local_whisper`（Phase 2，计划中） | `faster-whisper` | 本地推理 | 离线 / 隐私敏感；需 `uv sync --extra local-asr` |
 
 ### Dashscope SDK 陷阱（已踩，必须知道）
 
@@ -165,7 +158,7 @@ class AudioConfig(BaseModel):
     container: Literal["mp3", "wav", "m4a"] = "mp3"
 
 class AsrConfig(BaseModel):
-    provider: Literal["openai_whisper", "groq_whisper", "siliconflow_whisper", "dashscope_qwen", "local_whisper"] = "dashscope_qwen"
+    provider: Literal["dashscope_qwen", "local_whisper"] = "dashscope_qwen"
     model: str = "qwen3-asr-flash"
     base_url: str | None = None
     language: str | None = None

@@ -54,9 +54,6 @@ class AudioConfig(BaseModel):
 
 class AsrConfig(BaseModel):
     provider: Literal[
-        "openai_whisper",
-        "groq_whisper",
-        "siliconflow_whisper",
         "dashscope_qwen",
         "local_whisper",
     ] = "dashscope_qwen"

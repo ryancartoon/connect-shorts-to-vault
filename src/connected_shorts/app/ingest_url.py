@@ -17,9 +17,6 @@ from connected_shorts.domain.protocols import AsrProvider, AudioExtractor
 from connected_shorts.domain.schemas import AudioFile, RawDownload, Transcript
 from connected_shorts.errors import AsrError, ConfigError
 from connected_shorts.infra.asr.dashscope_qwen import DashscopeQwenAsrProvider
-from connected_shorts.infra.asr.groq_whisper import GroqWhisperAsrProvider
-from connected_shorts.infra.asr.openai_whisper import OpenAiWhisperAsrProvider
-from connected_shorts.infra.asr.siliconflow_whisper import SiliconflowWhisperAsrProvider
 from connected_shorts.infra.audio.chunker import chunk_audio_if_needed
 from connected_shorts.infra.audio.ffmpeg import FfmpegAudioExtractor
 from connected_shorts.infra.downloaders._registry import create_default_router
@@ -34,12 +31,15 @@ def _get_asr_provider(cfg: Config) -> AsrProvider:
     provider = asr_cfg.provider
     if provider == "dashscope_qwen":
         return DashscopeQwenAsrProvider(asr_cfg)
-    if provider == "openai_whisper":
-        return OpenAiWhisperAsrProvider(asr_cfg)
-    if provider == "groq_whisper":
-        return GroqWhisperAsrProvider(asr_cfg)
-    if provider == "siliconflow_whisper":
-        return SiliconflowWhisperAsrProvider(asr_cfg)
+    if provider == "local_whisper":
+        raise ConfigError(
+            code="ASR_PROVIDER_NOT_IMPLEMENTED",
+            message=(
+                "local_whisper provider is planned but not yet implemented. "
+                "Use dashscope_qwen for now."
+            ),
+            context={"provider": provider},
+        )
     raise ConfigError(
         code="UNKNOWN_ASR_PROVIDER",
         message=f"ASR provider not supported: {provider}",

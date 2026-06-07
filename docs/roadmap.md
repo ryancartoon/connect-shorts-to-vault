@@ -13,7 +13,7 @@
 - [x] `infra/downloaders/ytdlp.py`（通用兜底）
 - [x] `infra/downloaders/router.py`（URL → 适配器路由）
 - [x] `infra/audio/ffmpeg.py`
-- [x] `infra/asr/`：多 Provider（openai / groq / siliconflow / dashscope）
+- [x] `infra/asr/`：Dashscope qwen3-asr-flash（其他 provider 按需扩展）
 - [x] `infra/storage/obsidian.py`（frontmatter + 双链 + 原子写）
 - [x] `infra/storage/index_jsonl.py`（URL 哈希去重）
 - [x] `cli/ingest.py` + `cli/write_note.py` + `cli/doctor.py`
