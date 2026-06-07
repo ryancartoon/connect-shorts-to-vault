@@ -18,33 +18,39 @@ from connected_shorts.infra.downloaders.tikhub import TikHubDownloader
 
 
 class TestTikHubDownloaderCanHandle:
-    def test_handles_tiktok(self) -> None:
-        d = TikHubDownloader()
-        assert d.can_handle("https://www.tiktok.com/@user/video/123456")
-
     def test_handles_xiaohongshu(self) -> None:
         d = TikHubDownloader()
         assert d.can_handle("https://www.xiaohongshu.com/explore/abc123")
         assert d.can_handle("https://xhslink.com/a/bc")
 
-    def test_handles_instagram(self) -> None:
+    def test_handles_bilibili(self) -> None:
         d = TikHubDownloader()
-        assert d.can_handle("https://www.instagram.com/reel/abc123")
+        assert d.can_handle("https://www.bilibili.com/video/BV1xx411c7mD")
+        assert d.can_handle("https://b23.tv/abc123")
 
-    def test_handles_twitter(self) -> None:
+    def test_handles_kuaishou(self) -> None:
         d = TikHubDownloader()
-        assert d.can_handle("https://twitter.com/user/status/123456")
-        assert d.can_handle("https://x.com/user/status/123456")
+        assert d.can_handle("https://www.kuaishou.com/short-video/abc123")
 
-    def test_handles_youtube(self) -> None:
+    def test_handles_weibo(self) -> None:
         d = TikHubDownloader()
-        assert d.can_handle("https://www.youtube.com/shorts/abc123")
-        assert d.can_handle("https://youtu.be/abc123")
+        assert d.can_handle("https://weibo.com/tv/show/abc123")
 
     def test_handles_douyin(self) -> None:
         # TikHub is now the default for douyin too
         d = TikHubDownloader()
         assert d.can_handle("https://v.douyin.com/abc123")
+
+    def test_rejects_overseas_platforms(self) -> None:
+        # Project scope: CN platforms only. Overseas platforms are rejected
+        # even though TikHub itself supports them.
+        d = TikHubDownloader()
+        assert not d.can_handle("https://www.tiktok.com/@user/video/123456")
+        assert not d.can_handle("https://www.instagram.com/reel/abc123")
+        assert not d.can_handle("https://twitter.com/user/status/123456")
+        assert not d.can_handle("https://x.com/user/status/123456")
+        assert not d.can_handle("https://www.youtube.com/shorts/abc123")
+        assert not d.can_handle("https://youtu.be/abc123")
 
     def test_rejects_unknown(self) -> None:
         d = TikHubDownloader()

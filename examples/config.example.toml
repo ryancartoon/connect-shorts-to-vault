@@ -155,13 +155,6 @@ bin = "/Users/you/.local/bin/douyin-downloader"
 timeout_seconds = 120
 extra_args = ["--no-watermark"]
 
-[downloaders.ytdlp]
-# Generic fallback covering Bilibili, YouTube Shorts, Xiaohongshu (best-effort), etc.
-# Install: `uv tool install yt-dlp`
-bin = "yt-dlp"
-timeout_seconds = 180
-extra_args = []
-
 [downloaders.ffmpeg]
 # Required for audio extraction. Install: `brew install ffmpeg`
 bin = "ffmpeg"

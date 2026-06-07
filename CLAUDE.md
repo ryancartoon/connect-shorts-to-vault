@@ -67,7 +67,7 @@ connected-shorts/
 │       │   ├── router.py             # URL -> 下载器路由
 │       │   ├── _registry.py          # 默认下载器注册
 │       │   ├── douyin.py             # Douyin 下载器
-│       │   └── ytdlp.py              # yt-dlp 通用下载器
+│       │   └── tikhub.py             # TikHub 多平台下载器
 │       ├── audio/                    # 音频处理
 │       │   ├── ffmpeg.py             # ffmpeg 抽音频
 │       │   └── chunker.py            # 大音频切片
@@ -200,7 +200,7 @@ log.info("ingest.download.start", url=url, downloader=downloader.name)
 ## 演进路线图（Phase 1 → 5）
 
 ### Phase 1: MVP 闭环 ✅
-- 项目骨架、完整分层、Douyin/yt-dlp 下载器、ASR 多 Provider、Obsidian 写入
+- 项目骨架、完整分层、TikHub/Douyin 下载器、ASR 多 Provider、Obsidian 写入
 
 ### Phase 2: 平台广度 + 体验打磨
 - TikTok/小红书/视频号支持

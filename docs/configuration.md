@@ -93,7 +93,7 @@ export CSHORTS_ASR_API_KEY_CMD='op read "op://Personal/OpenAI/api_key"'
 
 **模式 A：用户自装（推荐）**
 - 在 `config.toml` 写绝对路径，或在 PATH 中能找到。
-- `doctor.py` 启动时探测：`which douyin-downloader` / `which yt-dlp` / `which ffmpeg`。
+- `doctor.py` 启动时探测：`which douyin-downloader` / `which ffmpeg`。
 
 **模式 B：Skill 引导安装**
 - `doctor.py --install` 子命令触发。
@@ -235,10 +235,6 @@ timeout_seconds = 120
 bin = "/Users/ryan/.local/bin/douyin-downloader"
 timeout_seconds = 120
 extra_args = ["--no-watermark"]
-
-[downloaders.ytdlp]
-bin = "yt-dlp"
-timeout_seconds = 180
 ```
 
 **项目级开发用 `.env`（gitignore）**
@@ -261,7 +257,6 @@ Connected-Shorts Doctor
 ✓ Vault writable    /Users/ryan/Documents/ObsidianVault
 ✓ Work dir          /tmp/connected-shorts
 ✓ ffmpeg            /opt/homebrew/bin/ffmpeg (6.1.1)
-✓ yt-dlp            /Users/ryan/.local/bin/yt-dlp (2024.05.27)
 ✗ douyin-downloader NOT FOUND
     Try:  uv run python scripts/doctor.py --install douyin
 ✓ ASR provider      dashscope_qwen (model=qwen3-asr-flash)

@@ -30,7 +30,7 @@
 ┌──────────────────────────▼───────────────────────────────────┐
 │              Infrastructure Layer (适配器)                    │
 │   src/connected_shorts/infra/                                 │
-│   - downloaders/ : douyin、yt_dlp、tikhub、...               │
+│   - downloaders/ : tikhub、douyin、...                        │
 │   - audio/       : ffmpeg 适配                                │
 │   - asr/         : 多 Provider 实现                           │
 │   - storage/     : obsidian_vault、jsonl_index               │

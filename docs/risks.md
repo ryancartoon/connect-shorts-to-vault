@@ -2,7 +2,7 @@
 
 | 风险 | 影响 | 缓解 / 替代 |
 |---|---|---|
-| TikHub API 不可用 | 所有平台入库失败 | 设计上下载器已可插拔；fallback 到 douyin-downloader / yt-dlp；监控 `doctor.py` 报警 |
+| TikHub API 不可用 | 所有平台入库失败 | 设计上下载器已可插拔；fallback 到 douyin-downloader；监控 `doctor.py` 报警 |
 | ASR API key 泄漏（日志 / stdout JSON） | 资金损失 + 隐私 | `SecretStr` + `structlog` 脱敏处理器 + stdout JSON schema 单测断言不含 `*key*`/`*token*` |
 | ASR 服务限流 / 中断 | 入库失败 | 重试 2 次 + 指数退避；失败不阻塞流程，`transcript=null` 退化为仅元数据笔记 |
 | ASR 长音频超额（>25MB） | 单条请求失败 | `infra/audio/chunker.py` 按静音段切片 + 并发上传 + 文本顺序拼回 |

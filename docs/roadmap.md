@@ -10,7 +10,6 @@
 - [x] `domain/` 完整：schemas、protocols、templates、ids、links
 - [x] `infra/downloaders/tikhub.py`（TikHub-API-Python-SDK，多平台覆盖）
 - [x] `infra/downloaders/douyin.py`（jiji262 备选）
-- [x] `infra/downloaders/ytdlp.py`（通用兜底）
 - [x] `infra/downloaders/router.py`（URL → 适配器路由）
 - [x] `infra/audio/ffmpeg.py`
 - [x] `infra/asr/`：Dashscope qwen3-asr-flash（其他 provider 按需扩展）

@@ -56,7 +56,7 @@ dependencies = [
     # ── Infrastructure ───────────────────────────────────────────────────
     "httpx>=0.27,<1.0",            # OpenAI-compat ASR + generic HTTP
     "dashscope>=1.20,<2.0",        # Alibaba Qwen ASR (qwen3-asr-flash); see Agent.md §6.6.5
-    # NOTE: ffmpeg / yt-dlp / douyin-downloader are external binaries,
+    # NOTE: ffmpeg / douyin-downloader are external binaries,
     # NOT Python deps. Resolved at runtime via PATH or config.toml.
     # See Agent.md §6.6.4.
     "tikhub>=2.1.1",

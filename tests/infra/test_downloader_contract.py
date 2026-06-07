@@ -38,30 +38,3 @@ class DownloaderContract:
         assert result.metadata is not None
         assert result.video_path is not None
         assert result.downloader is not None
-
-
-# ---------------------------------------------------------------------------
-# Real integration test (skipped by default)
-# ---------------------------------------------------------------------------
-
-
-@pytest.mark.integration
-class TestRealDownloaderContract:
-    """Run with: uv run pytest -m integration tests/infra/"""
-
-    @pytest.fixture
-    def ytdlp_downloader(self) -> object:
-        from connected_shorts.infra.downloaders.ytdlp import YtDlpDownloader
-
-        return YtDlpDownloader()
-
-    @pytest.mark.asyncio
-    async def test_ytdlp_basic_download(self, tmp_path: Path) -> None:
-        ytdlp = self.ytdlp_downloader()
-        assert ytdlp.name == "ytdlp"
-        # This test requires yt-dlp on PATH
-        url = "https://www.youtube.com/shorts/test"
-        from connected_shorts.errors import DownloaderError
-
-        with pytest.raises(DownloaderError):
-            await ytdlp.download(url, tmp_path)

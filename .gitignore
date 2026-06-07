@@ -49,3 +49,5 @@ vendor/
 
 # Test artifacts
 tests/_tmp/
+
+.local/

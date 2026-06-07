@@ -69,7 +69,7 @@ def slugify(title: str, *, max_length: int = 60) -> str:
 - 是否需要更新 `SKILL.md` 与 `templates/`。
 
 **坏例子**：「帮我加 B 站下载支持」
-**好例子**：「在 `infra/downloaders/bilibili.py` 新建 `BilibiliDownloader`，实现 `domain.protocols.Downloader`，URL 形如 `bilibili.com/video/BV...` 与 `b23.tv/...`；包装 yt-dlp 子进程；在 `_registry.py` 注册；运行契约测试验证；不要改 domain。」
+**好例子**：「在 `infra/downloaders/bilibili.py` 新建 `BilibiliDownloader`，实现 `domain.protocols.Downloader`，URL 形如 `bilibili.com/video/BV...` 与 `b23.tv/...`；包装现有的 `infra/process/runner.py` 调用第三方 CLI；在 `_registry.py` 注册；运行契约测试验证；不要改 domain。」
 
 ## ADR（Architecture Decision Record）
 

@@ -18,6 +18,8 @@ Platform = Literal[
     "bilibili",
     "youtube_shorts",
     "xiaohongshu",
+    "kuaishou",
+    "weibo",
     "wechat_channels",
     "unknown",
 ]

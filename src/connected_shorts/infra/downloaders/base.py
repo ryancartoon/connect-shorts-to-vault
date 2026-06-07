@@ -17,7 +17,7 @@ def resolve_bin(name: str, cfg: DownloaderConfig | None = None) -> Path:
     """Resolve a downloader binary using config -> vendor_dir -> PATH.
 
     Args:
-        name: Binary name (e.g. "yt-dlp", "douyin-downloader").
+        name: Binary name (e.g. "ffmpeg", "douyin-downloader").
         cfg: Optional DownloaderConfig from config.toml.
 
     Returns:

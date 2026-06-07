@@ -52,7 +52,6 @@ def _check_bin(name: str) -> CheckResult:
     if path is None:
         hints = {
             "ffmpeg": "brew install ffmpeg",
-            "yt-dlp": "uv tool install yt-dlp",
             "douyin-downloader": "see https://github.com/jiji262/douyin-downloader",
         }
         return CheckResult(
@@ -134,7 +133,6 @@ def main(
 
     optional: list[CheckResult] = [
         _check_bin("ffmpeg"),
-        _check_bin("yt-dlp"),
         _check_bin("douyin-downloader"),
     ]
 

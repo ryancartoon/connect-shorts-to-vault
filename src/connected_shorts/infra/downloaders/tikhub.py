@@ -36,20 +36,18 @@ log = structlog.get_logger(__name__)
 
 _MILLISECONDS_THRESHOLD = 10000  # durations above this are treated as milliseconds
 
-# Platforms supported by TikHub (domain patterns)
+# Platforms supported by TikHub — CN platforms only.
+# Overseas platforms (TikTok / Instagram / Twitter / YouTube) intentionally
+# excluded per project scope; add back to this set to re-enable.
 _TIKHUB_DOMAINS: set[str] = {
     "douyin.com",
     "v.douyin.com",
-    "tiktok.com",
+    "bilibili.com",
+    "b23.tv",
     "xiaohongshu.com",
     "xhslink.com",
-    "instagram.com",
-    "twitter.com",
-    "x.com",
     "kuaishou.com",
     "weibo.com",
-    "youtube.com",
-    "youtu.be",
 }
 
 
@@ -83,16 +81,22 @@ def _extract_first_url(data: dict[str, Any], *paths: str) -> str | None:
 
 def _infer_platform(url: str) -> Platform:
     lowered = url.lower()
-    if "douyin.com" in lowered or "v.douyin.com" in lowered:
-        return "douyin"
-    if "tiktok.com" in lowered:
-        return "tiktok"
-    if "bilibili.com" in lowered or "b23.tv" in lowered:
-        return "bilibili"
-    if "youtube.com/shorts" in lowered or "youtu.be" in lowered:
-        return "youtube_shorts"
-    if "xiaohongshu.com" in lowered or "xhslink.com" in lowered:
-        return "xiaohongshu"
+    # Order matters: more specific patterns (v.douyin.com, youtube.com/shorts)
+    # must come before generic ones if they share substrings.
+    rules: tuple[tuple[tuple[str, ...], Platform], ...] = (
+        (("douyin.com", "v.douyin.com"), "douyin"),
+        (("bilibili.com", "b23.tv"), "bilibili"),
+        (("xiaohongshu.com", "xhslink.com"), "xiaohongshu"),
+        (("kuaishou.com",), "kuaishou"),
+        (("weibo.com",), "weibo"),
+        # Preserved for backward compat with previously ingested data;
+        # these domains are no longer routed to TikHub (see _TIKHUB_DOMAINS).
+        (("tiktok.com",), "tiktok"),
+        (("youtube.com/shorts", "youtu.be"), "youtube_shorts"),
+    )
+    for patterns, platform in rules:
+        if any(p in lowered for p in patterns):
+            return platform
     return "unknown"
 
 

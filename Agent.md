@@ -75,7 +75,7 @@ connected-shorts/
 │   ├── domain/                    ← 核心模型与协议（零外部依赖）
 │   ├── app/                       ← Use cases（编排，纯函数式）
 │   ├── infra/                     ← 适配器实现
-│   │   ├── downloaders/           ← tikhub / douyin / ytdlp
+│   │   ├── downloaders/           ← tikhub / douyin
 │   │   ├── audio/                 ← ffmpeg
 │   │   ├── asr/                   ← dashscope（默认）；扩展新 provider 继承 base.py 即可
 │   │   ├── secrets/               ← 密钥解析链

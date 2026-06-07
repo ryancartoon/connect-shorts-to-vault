@@ -148,12 +148,11 @@ export CSHORTS_ASR__API_KEY=sk-xxxxxxxx
 
 | Platform | Downloader | Status |
 |---|---|---|
-| Douyin (抖音) | jiji262/douyin-downloader | ✅ Phase 1 |
-| Bilibili | yt-dlp | ✅ Phase 1 |
-| YouTube Shorts | yt-dlp | ✅ Phase 1 (best-effort) |
-| TikTok | yt-dlp | ✅ Phase 1 (best-effort) |
-| Xiaohongshu | yt-dlp | ⚠️ best-effort |
-| WeChat Channels | yt-dlp | ⚠️ best-effort |
+| Douyin (抖音) | TikHub / jiji262/douyin-downloader | ✅ Phase 1 |
+| Bilibili | TikHub | ✅ Phase 1 |
+| Xiaohongshu (小红书) | TikHub | ✅ Phase 1 |
+| Kuaishou (快手) | TikHub | ✅ Phase 1 |
+| Weibo (微博) | TikHub | ✅ Phase 1 |
 
 ## License
 
