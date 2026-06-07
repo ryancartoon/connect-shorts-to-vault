@@ -70,7 +70,7 @@ log.info("download.start", url=url, platform=platform, attempt=1)
 - 分支：`main`（保护）+ feature 分支。
 - Commit：Conventional Commits（`feat:`/`fix:`/`refactor:`/`docs:`/`test:`/`chore:`）。
 - 每个 PR ≤ 400 行 diff（超出请拆）。
-- 任何破坏 `cshorts-*` 子命令输入输出契约的改动 → 必须新增 ADR。
+- 任何破坏 `cshorts <subcommand>` 输入输出契约的改动 → 必须新增 ADR。
 
 ## LLM 编码行为准则
 

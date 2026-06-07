@@ -17,10 +17,10 @@ app = typer.Typer(
 
 @app.command()
 def main() -> None:
-    """Not yet implemented — see Agent.md §8 Phase 2."""
+    """Not yet implemented — see docs/roadmap.md Phase 2."""
     error = {
         "ok": False,
-        "error": {"code": "NOT_IMPLEMENTED", "message": "cshorts-reindex is a Phase 2 feature."},
+        "error": {"code": "NOT_IMPLEMENTED", "message": "`cshorts reindex` is a Phase 2 feature."},
     }
     print(json.dumps(error, ensure_ascii=False))
     sys.exit(2)

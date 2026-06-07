@@ -44,7 +44,7 @@
 
 ```
 [host Agent]
-   │ 1. 调用: uv run cshorts-ingest --url <URL>
+   │ 1. 调用: uv run cshorts ingest --url <URL>
    ▼
 [cli/ingest.py]                                ── 解析参数、加载 config
    │ 2. ingest_url(url, vault, config) ──> 调 app 层

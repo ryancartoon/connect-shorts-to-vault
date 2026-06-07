@@ -45,10 +45,11 @@ connected-shorts/
 │   ├── errors.py                     # 自定义异常基类
 │   ├── logging_setup.py              # structlog 配置
 │   ├── cli/                          # Skill 子命令入口（薄壳层）
-│   │   ├── ingest.py                 # cshorts-ingest - 下载+抽音频+ASR
-│   │   ├── write_note.py             # cshorts-write-note - 写 Markdown
-│   │   ├── reindex.py                # cshorts-reindex - 重建索引
-│   │   └── doctor.py                 # cshorts-doctor - 环境自检
+│   │   ├── main.py                   # cshorts - 根入口，挂载所有子命令
+│   │   ├── ingest.py                 # cshorts ingest - 下载+抽音频+ASR
+│   │   ├── write_note.py             # cshorts write-note - 写 Markdown
+│   │   ├── reindex.py                # cshorts reindex - 重建索引
+│   │   └── doctor.py                 # cshorts doctor - 环境自检
 │   ├── app/                          # Use Case 层（纯函数编排）
 │   │   ├── ingest_url.py             # 核心：URL 下载流转
 │   │   └── write_note.py             # 核心：笔记写入逻辑
@@ -111,9 +112,9 @@ connected-shorts/
 ### 关键设计决策
 
 1. **双子命令设计**: `ingest` 和 `write_note` 分离
-   - `cshorts-ingest`: URL → 视频 → 音频 → 中间 JSON
+   - `cshorts ingest`: URL → 视频 → 音频 → 中间 JSON
    - 中间留给 host Agent 做 LLM 处理
-   - `cshorts-write-note`: 结构化结果 → Obsidian 笔记
+   - `cshorts write-note`: 结构化结果 → Obsidian 笔记
 
 2. **Protocol 而非 ABC**: 使用 `@runtime_checkable` Protocol，测试时轻松造 Fake
 
@@ -208,16 +209,16 @@ log.info("ingest.download.start", url=url, downloader=downloader.name)
 - 增量更新（同 URL 二次入库检测内容变化）
 - 双链智能化（自动创建 Topic stub 笔记）
 - 更多模板
-- `cshorts-reindex` 重建索引
+- `cshorts reindex` 重建索引
 
 ### Phase 3: 检索接口（按需）
-- `cshorts-search` BM25 检索
+- `cshorts search` BM25 检索
 - 输出 JSON 给 host Agent 做 rerank
 
 ### Phase 4: 向量化/RAG（按需）
 - Embedder 协议
 - Chroma 向量存储
-- `cshorts-build-vectors` / `cshorts-search-vectors`
+- `cshorts build-vectors` / `cshorts search-vectors`
 
 ### Phase 5: Personal AI Learning System
 - 知识图谱可视化
@@ -230,7 +231,7 @@ log.info("ingest.download.start", url=url, downloader=downloader.name)
 1. **不要引入 LangChain/LlamaIndex**——本项目职责是工具集+ASR 适配，LLM 由 host Agent 负责
 2. **不要把配置写死**——用 config.py + pydantic-settings
 3. **不要在 Domain 层加 I/O**——保持纯逻辑，可测试
-4. **不要破坏 CLI 契约**——`cshorts-ingest` / `cshorts-write-note` 的 JSON 输出格式稳定是 host Agent 集成的关键
+4. **不要破坏 CLI 契约**——`cshorts ingest` / `cshorts write-note` 的 JSON 输出格式稳定是 host Agent 集成的关键
 5. **不要提交 secrets**——密钥永远走环境变量/Keychain，config.toml 只存非敏感配置
 
 ## 新功能开发流程

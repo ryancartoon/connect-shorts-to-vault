@@ -1,6 +1,8 @@
 # Workflow — connected-shorts
 
 > CLI 子命令契约（**稳定**，破坏性变更需 ADR）。
+>
+> 统一入口：`cshorts <subcommand> [...]`。
 
 ## 端到端（host Agent 视角）
 
@@ -13,7 +15,7 @@
         ▼
 ┌───────────────────────────────────────────────────────────┐
 │ Step A — connected-shorts: ingest                          │
-│   $ uv run cshorts-ingest --url <URL>                       │
+│   $ uv run cshorts ingest --url <URL>                       │
 │   内部依次：下载 → ffmpeg 抽音频 → ASR Provider 转写       │
 │   产物（stdout JSON）：                                     │
 │     { metadata, video_path, audio_path, transcript, ... }  │
@@ -28,8 +30,8 @@
         │
         ▼
 ┌───────────────────────────────────────────────────────────┐
-│ Step C — connected-shorts: write_note                      │
-│   $ uv run cshorts-write-note --payload note.json           │
+│ Step C — connected-shorts: write-note                      │
+│   $ uv run cshorts write-note --payload note.json           │
 │   产物：                                                   │
 │     - <vault>/Shorts/<slug>.md                             │
 │     - <vault>/.connected-shorts/index.jsonl                │
@@ -43,7 +45,7 @@
 
 ## 子命令契约
 
-### `cshorts-ingest`（`src/connected_shorts/cli/ingest.py`）
+### `cshorts ingest`（`src/connected_shorts/cli/ingest.py`）
 
 **入参**
 ```
@@ -88,7 +90,7 @@
 
 **ASR 失败处理**：若 `--no-asr` 或 ASR 失败重试用尽 → 仍返回 `ok:true`，但 `transcript=null`，并在 `warnings: ["asr_failed: ..."]` 中报告。host Agent 决定是否退化为"仅元数据笔记"。
 
-### `cshorts-write-note`（`src/connected_shorts/cli/write_note.py`）
+### `cshorts write-note`（`src/connected_shorts/cli/write_note.py`）
 
 **入参**
 ```
@@ -105,11 +107,11 @@
 { "ok": true, "note_path": "...", "was_update": false, "links_created": ["[[Transformer]]"] }
 ```
 
-### `cshorts-doctor`
+### `cshorts doctor`
 
 环境自检。`--install`、`--print-config`、`--write-default` 子能力见 [configuration.md](./configuration.md)。
 
-### `cshorts-reindex`
+### `cshorts reindex`
 
 扫描 vault，重建 jsonl 索引，修复孤儿链接。Phase 2 完整实现。
 

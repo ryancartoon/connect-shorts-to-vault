@@ -29,10 +29,10 @@ $EDITOR ~/.config/connected-shorts/config.toml
 export CSHORTS_ASR__API_KEY=sk-xxxxxxxx
 
 # 4. Self-check
-uv run cshorts-doctor
+uv run cshorts doctor
 
 # 5. Ingest something
-uv run cshorts-ingest --url "https://v.douyin.com/xxxxxx/"
+uv run cshorts ingest --url "https://v.douyin.com/xxxxxx/"
 ```
 
 ## Status

@@ -71,13 +71,11 @@ local-asr = [
 [project.urls]
 Homepage = "https://github.com/ryancartoon/connected-shorts"
 
-# Each script becomes a console entry point. SKILL.md invokes them via
-# `uv run cshorts-<name>` so host Agents don't need to know our package layout.
+# Single entry point: `cshorts <subcommand>`. Subcommands are mounted in
+# connected_shorts.cli.main. SKILL.md invokes them via `uv run cshorts ...`
+# so host Agents don't need to know our package layout.
 [project.scripts]
-cshorts-ingest      = "connected_shorts.cli.ingest:app"
-cshorts-write-note  = "connected_shorts.cli.write_note:app"
-cshorts-reindex     = "connected_shorts.cli.reindex:app"
-cshorts-doctor      = "connected_shorts.cli.doctor:app"
+cshorts = "connected_shorts.cli.main:app"
 
 
 # ── uv-specific config ───────────────────────────────────────────────────────

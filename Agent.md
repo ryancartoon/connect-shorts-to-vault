@@ -104,7 +104,7 @@ connected-shorts/
 |---|---|
 | 项目分层、数据流图 | [`docs/architecture.md`](docs/architecture.md) |
 | `VideoMetadata` / `Protocol` 定义 | [`docs/protocols-and-schemas.md`](docs/protocols-and-schemas.md) |
-| `cshorts-ingest` 的 JSON 输出格式 | [`docs/workflow.md`](docs/workflow.md) |
+| `cshorts ingest` 的 JSON 输出格式 | [`docs/workflow.md`](docs/workflow.md) |
 | 怎么放 API Key、怎么配 vault 路径 | [`docs/configuration.md`](docs/configuration.md) |
 | 提交前要跑什么命令 | [`docs/conventions.md`](docs/conventions.md) |
 | 为什么选 uv / structlog / TikHub | [`docs/tech-choices.md`](docs/tech-choices.md) |
@@ -121,10 +121,12 @@ Domain 层零外部依赖。详见 [architecture.md](docs/architecture.md)。
 
 ## CLI 契约（一句话）
 
-- `cshorts-ingest --url <URL>` → 下载 + 抽音频 + ASR → stdout 单行 JSON
-- `cshorts-write-note --payload <json>` → 写入 vault → stdout 单行 JSON
-- `cshorts-doctor` → 环境自检
-- `cshorts-reindex` → 重建 JSONL 索引
+统一入口：`cshorts <subcommand> [...]`。
+
+- `cshorts ingest --url <URL>` → 下载 + 抽音频 + ASR → stdout 单行 JSON
+- `cshorts write-note --payload <json>` → 写入 vault → stdout 单行 JSON
+- `cshorts doctor` → 环境自检
+- `cshorts reindex` → 重建 JSONL 索引（Phase 2）
 
 完整入参/出参 JSON Schema → [workflow.md](docs/workflow.md)。
 
@@ -137,16 +139,16 @@ Domain 层零外部依赖。详见 [architecture.md](docs/architecture.md)。
 uv sync --all-extras
 
 # 2. 自检
-uv run cshorts-doctor
+uv run cshorts doctor
 
 # 3. 跑单测
 uv run pytest tests/ -q
 
 # 4. 真实下载一条
-uv run cshorts-ingest --url "https://v.douyin.com/xxxxxx/"
+uv run cshorts ingest --url "https://v.douyin.com/xxxxxx/"
 
 # 5. 模拟 host 回填后写笔记
-uv run cshorts-write-note --payload tests/fixtures/sample_payload.json
+uv run cshorts write-note --payload tests/fixtures/sample_payload.json
 ```
 
 **在你写任何代码之前，先回答自己 3 个问题**：
@@ -163,7 +165,7 @@ uv run cshorts-write-note --payload tests/fixtures/sample_payload.json
 
 | 字段 | 值 |
 |---|---|
-| 版本 | 2.0.0 |
+| 版本 | 2.1.0 |
 | 状态 | Accepted |
 | 维护人 | 项目所有者 + 所有写入本仓库的 Agent |
 
@@ -176,3 +178,4 @@ uv run cshorts-write-note --payload tests/fixtures/sample_payload.json
 - v1.2.0 — 新增 Dashscope (qwen3-asr-flash) ASR provider，独立适配器与 SDK 陷阱清单。
 - v1.3.0 — 整合 CLAUDE.md LLM 行为准则。
 - v2.0.0 — 拆分文档（Agent.md → 门户，docs/ 详细规范）；host-agnostic 化配置系统（XDG 标准 + 项目根支持）。
+- v2.1.0 — CLI 统一入口 `cshorts <subcommand>`，替代旧的 `cshorts-ingest` / `cshorts-write-note` / `cshorts-doctor` / `cshorts-reindex` 多个 entry points。

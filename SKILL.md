@@ -8,8 +8,8 @@ This Anthropic Skill (host-agnostic) downloads a short video, extracts audio, ru
 
 **Two subcommands** (stateless, JSON over stdout):
 
-1. `cshorts-ingest` — downloads video + extracts audio + transcribes → JSON
-2. `cshorts-write-note` — takes structured JSON → writes Markdown + updates index
+1. `cshorts ingest` — downloads video + extracts audio + transcribes → JSON
+2. `cshorts write-note` — takes structured JSON → writes Markdown + updates index
 
 ASR is performed by this Skill; LLM summarization is left to the host Agent between the two commands.
 
@@ -17,17 +17,17 @@ ASR is performed by this Skill; LLM summarization is left to the host Agent betw
 
 ```bash
 uv sync
-uv run cshorts-doctor          # verify environment
-uv run cshorts-ingest --url "https://v.douyin.com/xxxxx"
+uv run cshorts doctor          # verify environment
+uv run cshorts ingest --url "https://v.douyin.com/xxxxx"
 ```
 
 ## Subcommands
 
-### `cshorts-ingest`
+### `cshorts ingest`
 
 **Input:**
 ```bash
-uv run cshorts-ingest --url <URL> [--work-dir <path>] [--no-asr]
+uv run cshorts ingest --url <URL> [--work-dir <path>] [--no-asr]
 ```
 
 **Output (stdout, single-line JSON):**
@@ -66,11 +66,11 @@ Exit code non-zero; error JSON written to stderr.
 
 **ASR failure handling:** If ASR fails after retries, `ok` is still `true` but `transcript` is `null` and `warnings` contains `"asr_failed: ..."`. The host Agent can decide to fall back to a metadata-only note.
 
-### `cshorts-write-note`
+### `cshorts write-note`
 
 **Input:**
 ```bash
-uv run cshorts-write-note --payload <path-to-json> [--vault <path>] [--template <name>] [--dry-run]
+uv run cshorts write-note --payload <path-to-json> [--vault <path>] [--template <name>] [--dry-run]
 ```
 
 Payload schema = `KnowledgeNote`:
@@ -93,11 +93,11 @@ Payload schema = `KnowledgeNote`:
 {"ok": true, "note_path": ".../Shorts/slug.md", "was_update": false, "links_created": ["[[Transformer]]"]}
 ```
 
-### `cshorts-doctor`
+### `cshorts doctor`
 
 **Input:**
 ```bash
-uv run cshorts-doctor [--print-config]
+uv run cshorts doctor [--print-config]
 ```
 
 **Output:** Human-readable check list to stdout. Exit code 0 if all required checks pass.
@@ -108,13 +108,13 @@ uv run cshorts-doctor [--print-config]
 User sends URL
     │
     ▼
-host Agent → cshorts-ingest --url <URL>
+host Agent → cshorts ingest --url <URL>
     │         → receives { metadata, audio_path, transcript }
     ▼
 host Agent LLM → summary / key_points / topics / tags
     │
     ▼
-host Agent → cshorts-write-note --payload note.json
+host Agent → cshorts write-note --payload note.json
     │         → receives { note_path, was_update }
     ▼
 Reply to user: "已入库 ✅ <note_path>"
