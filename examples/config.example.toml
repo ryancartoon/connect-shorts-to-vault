@@ -144,11 +144,15 @@ backoff_seconds = 2     # exponential: 2s, 8s, 32s
 # ─────────────────────────────────────────────────────────────────────────────
 
 [audio]
-sample_rate_hz = 16000   # 16000 (ASR optimal) | 22050 | 44100 (CD)
-bitrate        = "32k"   # 32k (speech) | 64k | 128k (music)
-channels       = 1       # 1 (mono, ASR optimal) | 2 (stereo)
-codec          = "aac"   # aac | libopus (smaller, broader support varies)
-container      = "m4a"   # m4a | mp3 | wav
+# 默认值（专为 ASR 优化，不建议改）：
+# sample_rate_hz = 16000   # 16kHz 语音识别最佳
+# bitrate        = "32k"   # 语音质量足够
+# channels       = 1       # 单声道
+# codec          = "libmp3lame"   # mp3 兼容性最佳；Dashscope 不支持 m4a/aac
+# container      = "mp3"
+
+# 如果换用 wav，文件大约 0.5 MB/min（16kHz mono pcm_s16le）
+# 如果换用 m4a，Dashscope 会拒绝（400 InvalidParameter），但 OpenAI/Groq Whisper 支持
 
 
 # ── Downloaders ──────────────────────────────────────────────────────────────

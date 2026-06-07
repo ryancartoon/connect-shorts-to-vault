@@ -159,10 +159,10 @@ class AsrRetryConfig(BaseModel):
 class AudioConfig(BaseModel):
     """Audio extraction parameters tuned for ASR (not music)."""
     sample_rate_hz: int = 16000   # ASR optimal; Whisper downsamples to 16k internally
-    bitrate: str = "32k"          # speech-quality AAC
+    bitrate: str = "32k"          # speech-quality
     channels: int = 1             # mono
-    codec: str = "aac"
-    container: Literal["m4a", "mp3", "wav"] = "m4a"
+    codec: str = "libmp3lame"     # mp3 ensures broadest ASR compat (Dashscope rejects m4a/aac)
+    container: Literal["mp3", "wav", "m4a"] = "mp3"
 
 class AsrConfig(BaseModel):
     provider: Literal["openai_whisper", "groq_whisper", "siliconflow_whisper", "dashscope_qwen", "local_whisper"] = "dashscope_qwen"

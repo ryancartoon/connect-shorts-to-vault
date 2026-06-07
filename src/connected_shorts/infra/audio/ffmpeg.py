@@ -27,8 +27,8 @@ class FfmpegAudioExtractor(AudioExtractor):
         os.makedirs(out_dir, exist_ok=True)  # noqa: PTH103
 
         audio_cfg = self._cfg.audio if self._cfg else None
-        container = audio_cfg.container if audio_cfg else "m4a"
-        codec = audio_cfg.codec if audio_cfg else "aac"
+        container = audio_cfg.container if audio_cfg else "mp3"
+        codec = audio_cfg.codec if audio_cfg else "libmp3lame"
         bitrate = audio_cfg.bitrate if audio_cfg else "32k"
         sample_rate = audio_cfg.sample_rate_hz if audio_cfg else 16000
         channels = audio_cfg.channels if audio_cfg else 1

@@ -36,16 +36,20 @@ class AsrRetryConfig(BaseModel):
 class AudioConfig(BaseModel):
     """Audio extraction parameters tuned for ASR (not music playback).
 
-    Defaults: 16 kHz mono AAC @ 32 kbps — what Whisper / Dashscope actually
-    consume internally. Yields ~8-16x smaller files than CD-quality output,
+    Defaults: 16 kHz mono MP3 @ 32 kbps — what Whisper / Dashscope actually
+    consume internally. Yields ~5-10x smaller files than CD-quality output,
     with no measurable impact on transcription accuracy.
+
+    Note: MP3 chosen over M4A/AAC because Dashscope qwen3-asr-flash rejects
+    AAC-in-MP4 containers (HTTP 400 "audio format is illegal"). MP3 is
+    universally supported across all ASR providers.
     """
 
     sample_rate_hz: int = 16000
     bitrate: str = "32k"
     channels: int = 1
-    codec: str = "aac"
-    container: Literal["m4a", "mp3", "wav"] = "m4a"
+    codec: str = "libmp3lame"
+    container: Literal["mp3", "wav", "m4a"] = "mp3"
 
 
 class AsrConfig(BaseModel):

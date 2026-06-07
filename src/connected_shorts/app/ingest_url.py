@@ -113,8 +113,8 @@ async def ingest_url(
                 raw={},
             )
         except AsrError as exc:
-            log.warning("ingest.asr.failed", code=exc.info.code, message=exc.info.message)
-            warnings.append(f"asr_failed: {exc.info.code}")
+            log.warning("ingest.asr.failed", code=exc.info.code, message=exc.info.message, context=exc.info.context)
+            warnings.append(f"asr_failed: {exc.info.code} — {exc.info.message}")
 
     result: dict[str, Any] = {
         "ok": True,

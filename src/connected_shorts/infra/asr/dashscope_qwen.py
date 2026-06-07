@@ -66,8 +66,13 @@ class DashscopeQwenAsrProvider(BaseAsrProvider):
         if resp.status_code != 200:  # noqa: PLR2004
             raise AsrError(
                 code="DASHSCOPE_HTTP",
-                message=resp.message,
-                context={"request_id": resp.request_id},
+                message=f"[{resp.status_code} {resp.code}] {resp.message}",
+                context={
+                    "request_id": resp.request_id,
+                    "status_code": resp.status_code,
+                    "dashscope_code": resp.code,
+                    "audio_path": str(audio.path),
+                },
             )
 
         parts = resp.output.choices[0].message.content
