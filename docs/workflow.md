@@ -115,6 +115,34 @@
 
 扫描 vault，重建 jsonl 索引，修复孤儿链接。Phase 2 完整实现。
 
+### `cshorts run`（`src/connected_shorts/cli/run.py`）
+
+端到端单命令：download → audio → ASR → write-note，无需 host Agent 做 LLM 处理。
+transcript 直接作为 summary placeholder。
+
+**入参**
+```
+--url <str>                必填
+[--platform <str>]         强制平台；省略则自动检测
+[--work-dir <path>]        覆盖工作目录
+[--output-dir <path>]      覆盖输出目录
+[--no-asr]                 仅下载，跳过 ASR（调试用）
+```
+
+**出参**（stdout，单行 JSON）：
+```json
+{
+  "ok": true,
+  "note_path": "/path/to/Notes/douyin_author/2026-06.md",
+  "video_id": "7647505837217131505"
+}
+```
+
+**失败**：退出码非 0 + stderr 写：
+```json
+{"ok": false, "error": {"code": "...", "message": "...", "context": {}}}
+```
+
 ## 失败模式与重试策略
 
 | 阶段 | 失败类型 | 策略 |

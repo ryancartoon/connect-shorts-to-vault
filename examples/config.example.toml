@@ -8,7 +8,7 @@
 #      mkdir -p ~/.config/connected-shorts
 #      cp examples/config.example.toml ~/.config/connected-shorts/config.toml
 #      $EDITOR ~/.config/connected-shorts/config.toml
-#      uv run python scripts/doctor.py        # verify
+#      uv run cshorts doctor                      # verify
 #
 #  Override location:
 #      export CSHORTS_CONFIG_PATH=/some/other/config.toml
@@ -22,7 +22,7 @@
 #
 #  Env var nesting uses double-underscore:
 #      CSHORTS_ASR__PROVIDER=groq_whisper
-#      CSHORTS_VAULT__PATH=/path/to/vault
+#      CSHORTS_OUTPUT__DIR=/path/to/notes
 # ─────────────────────────────────────────────────────────────────────────────
 
 
@@ -36,30 +36,29 @@ work_dir = "/tmp/connected-shorts"
 log_level = "INFO"
 
 
-# ── Obsidian Vault ───────────────────────────────────────────────────────────
+# ── Output Directory ─────────────────────────────────────────────────────────
+#
+#  Notes are written as monthly Markdown files under:
+#      <dir>/<notes_subdir>/{platform}_{author}/{YYYY-MM}.md
+#
+#  Each video becomes one section inside the file.
+#  Sections are sorted by published_at (newest first).
+# ─────────────────────────────────────────────────────────────────────────────
 
-[vault]
-# Absolute path to your Obsidian vault root.
+[output]
+# Absolute path to the root directory for all generated notes.
 # Required. No sensible default.
-path = "/Users/you/Documents/ObsidianVault"
+dir = "/Users/you/Documents/ObsidianVault"
 
-# Subdirectory inside the vault where ingested notes are written.
+# Subdirectory inside the output dir where ingested notes are written.
 # Created automatically if missing.
-notes_subdir = "Shorts"
+notes_subdir = "Notes"
 
-# Subdirectory for auto-created topic stubs (one per [[Topic]] backlink).
-topics_subdir = "Topics"
+# Section template for a single video note (rendered per video).
+section_template = "section.md.j2"
 
-# Template name (looked up in ./templates/, then in ~/.config/connected-shorts/templates/).
-# Built-ins: "note.md.j2", "note.minimal.md.j2"
-template = "note.md.j2"
-
-# What to do when the target .md already exists with different content:
-#   "overwrite" — silently overwrite
-#   "backup"    — write <name>.bak.<timestamp> then overwrite   (default, safest)
-#   "skip"      — keep old file, return was_update=false
-#   "fail"      — exit non-zero with code=NOTE_EXISTS
-overwrite_policy = "backup"
+# Month header template (rendered once when a new month file is created).
+month_template = "month.md.j2"
 
 
 # ── ASR (speech-to-text) ─────────────────────────────────────────────────────
@@ -78,7 +77,6 @@ overwrite_policy = "backup"
 #   openai_whisper       — OpenAI whisper-1 / gpt-4o-transcribe
 #   groq_whisper         — Groq whisper-large-v3 (fast, OpenAI-compatible)
 #   siliconflow_whisper  — SiliconFlow / other OpenAI-compatible endpoints
-#   local_whisper        — faster-whisper local inference (Phase 2)
 provider = "dashscope_qwen"
 
 # Model name. Provider-specific:
@@ -86,7 +84,6 @@ provider = "dashscope_qwen"
 #   openai_whisper       → "whisper-1" | "gpt-4o-transcribe" | "gpt-4o-mini-transcribe"
 #   groq_whisper         → "whisper-large-v3" | "whisper-large-v3-turbo"
 #   siliconflow_whisper  → "FunAudioLLM/SenseVoiceSmall"
-#   local_whisper        → "base" | "small" | "medium" | "large-v3"
 model = "qwen3-asr-flash"
 
 # Endpoint override. Provider-specific behavior:
@@ -136,23 +133,21 @@ backoff_seconds = 2     # exponential: 2s, 8s, 32s
 #  ffmpeg parameters for converting video → audio before ASR.
 #
 #  Defaults are tuned for SPEECH RECOGNITION, not music playback:
-#    - 16 kHz mono AAC @ 32 kbps  →  ~8-16× smaller than CD-quality
+#    - 16 kHz mono MP3 @ 32 kbps  →  ~5-10× smaller than CD-quality
 #    - No measurable impact on ASR accuracy (Whisper / Dashscope downsample
 #      to 16 kHz mono internally anyway).
+#    - MP3 chosen over M4A/AAC: Dashscope qwen3-asr-flash rejects AAC-in-MP4
+#      containers (HTTP 400). MP3 is universally supported.
 #
 #  Raise these only if you also use the extracted audio for human listening.
 # ─────────────────────────────────────────────────────────────────────────────
 
 [audio]
-# 默认值（专为 ASR 优化，不建议改）：
-# sample_rate_hz = 16000   # 16kHz 语音识别最佳
-# bitrate        = "32k"   # 语音质量足够
-# channels       = 1       # 单声道
-# codec          = "libmp3lame"   # mp3 兼容性最佳；Dashscope 不支持 m4a/aac
-# container      = "mp3"
-
-# 如果换用 wav，文件大约 0.5 MB/min（16kHz mono pcm_s16le）
-# 如果换用 m4a，Dashscope 会拒绝（400 InvalidParameter），但 OpenAI/Groq Whisper 支持
+sample_rate_hz = 16000          # 16000 (ASR optimal) | 22050 | 44100 (CD)
+bitrate        = "32k"          # 32k (speech) | 64k | 128k (music)
+channels       = 1              # 1 (mono, ASR optimal) | 2 (stereo)
+codec          = "libmp3lame"   # libmp3lame (mp3) | aac (m4a, dashscope 不支持) | libopus
+container      = "mp3"          # mp3 (推荐) | wav | m4a
 
 
 # ── Downloaders ──────────────────────────────────────────────────────────────
@@ -164,11 +159,15 @@ backoff_seconds = 2     # exponential: 2s, 8s, 32s
 #      4. error → DownloaderError(code="BIN_NOT_FOUND")
 # ─────────────────────────────────────────────────────────────────────────────
 
+[downloaders.tikhub]
+# Path to tikhub SDK API key.
+# Leave bin empty to let doctor.py install into vendor_dir.
+bin = ""
+timeout_seconds = 120
+
 [downloaders.douyin]
 # Path to jiji262/douyin-downloader executable.
-# Leave bin empty to let doctor.py install into vendor_dir.
 bin = "/Users/you/.local/bin/douyin-downloader"
-# vendor_dir = "/Users/you/.config/connected-shorts/vendor/douyin-downloader"
 timeout_seconds = 120
 extra_args = ["--no-watermark"]
 
@@ -185,30 +184,15 @@ bin = "ffmpeg"
 timeout_seconds = 60
 
 
-# ── URL → Downloader routing (optional override) ─────────────────────────────
-#
-#  By default the router (infra/downloaders/router.py) picks the first
-#  downloader whose `.can_handle(url)` returns True. Override here if needed.
-# ─────────────────────────────────────────────────────────────────────────────
-
-# [router]
-# Force-route specific URL patterns to a specific downloader.
-# patterns = [
-#     { match = "v.douyin.com",  downloader = "douyin" },
-#     { match = "bilibili.com",  downloader = "ytdlp"  },
-#     { match = "youtube.com/shorts", downloader = "ytdlp" },
-# ]
-
-
 # ── Index / dedup ────────────────────────────────────────────────────────────
 
 [index]
-# Single-file JSONL index location (relative to vault).
+# Single-file JSONL index location (relative to output.dir).
 # Stores: { url_hash, url, note_path, ingested_at, transcript_provider }
 path = ".connected-shorts/index.jsonl"
 
 # When the same URL is ingested again:
 #   "skip"      — return existing note path, was_update=false
-#   "update"    — re-run pipeline, update note (respects vault.overwrite_policy)
+#   "update"    — re-run pipeline, update note (respects output.overwrite_policy)
 #   "append"    — keep old note, write new one with -2 suffix
 dedup_policy = "update"

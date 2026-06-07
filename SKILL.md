@@ -6,12 +6,13 @@
 
 This Anthropic Skill (host-agnostic) downloads a short video, extracts audio, runs ASR (Alibaba Dashscope qwen3-asr-flash by default), and writes a structured Markdown note with frontmatter, wikilinks, and tags into an Obsidian vault.
 
-**Two subcommands** (stateless, JSON over stdout):
+**Three subcommands** (stateless, JSON over stdout):
 
 1. `cshorts ingest` — downloads video + extracts audio + transcribes → JSON
 2. `cshorts write-note` — takes structured JSON → writes Markdown + updates index
+3. `cshorts run` — end-to-end single command (ingest → write-note, no LLM)
 
-ASR is performed by this Skill; LLM summarization is left to the host Agent between the two commands.
+ASR is performed by this Skill; LLM summarization is left to the host Agent (or skipped with `cshorts run`).
 
 ## Quick start
 
@@ -92,6 +93,20 @@ Payload schema = `KnowledgeNote`:
 ```json
 {"ok": true, "note_path": ".../Shorts/slug.md", "was_update": false, "links_created": ["[[Transformer]]"]}
 ```
+
+### `cshorts run`
+
+**Input:**
+```bash
+uv run cshorts run --url <URL> [--work-dir <path>] [--output-dir <path>] [--no-asr]
+```
+
+**Output (stdout):**
+```json
+{"ok": true, "note_path": "/path/to/Notes/douyin_author/2026-06.md", "video_id": "..."}
+```
+
+Transcript is used as summary placeholder. No LLM processing — for quick ingestion or when host Agent doesn't need to post-process.
 
 ### `cshorts doctor`
 

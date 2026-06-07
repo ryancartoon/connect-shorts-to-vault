@@ -1,0 +1,28 @@
+{# One video's section body. Wrapped in cshorts markers by the writer. #}
+## {{ source.title or "Untitled" }}
+
+- **video_id**: `{{ source.video_id }}`
+- **url**: {{ source.url }}
+- **author**: {{ source.author or "unknown" }}{% if source.author_id %} (id={{ source.author_id }}){% endif %}
+
+- **published_at**: {{ published_at_display }}
+- **ingested_at**: {{ ingested_at_display }}
+- **duration**: {{ source.duration_seconds or "?" }}s
+{% if auto_tags or user_tags %}- **tags**: {{ (auto_tags + user_tags) | join(", ") }}
+{% endif %}{% if topics %}- **topics**: {{ topics | join(", ") }}
+{% endif %}
+
+### Summary
+
+{{ summary }}
+
+{% if key_points %}
+### Key Points
+
+{% for point in key_points %}- {{ point }}
+{% endfor %}
+{% endif %}
+
+### Transcript
+
+{{ transcript }}

@@ -3,6 +3,7 @@
 Usage:
     cshorts ingest --url <URL>
     cshorts write-note --payload note.json
+    cshorts run --url <URL>
     cshorts doctor
     cshorts reindex
 
@@ -17,6 +18,7 @@ from connected_shorts import __version__
 from connected_shorts.cli.doctor import main as doctor_main
 from connected_shorts.cli.ingest import main as ingest_main
 from connected_shorts.cli.reindex import main as reindex_main
+from connected_shorts.cli.run import main as run_main
 from connected_shorts.cli.write_note import main as write_note_main
 
 app = typer.Typer(
@@ -31,6 +33,7 @@ app.command(name="ingest", help="Download a video, extract audio, run ASR. Emits
 app.command(name="write-note", help="Write a KnowledgeNote JSON payload into the vault.")(
     write_note_main
 )
+app.command(name="run", help="End-to-end: download, ASR, write note. No LLM processing.")(run_main)
 app.command(name="doctor", help="Self-check the connected-shorts environment.")(doctor_main)
 app.command(name="reindex", help="Rebuild the JSONL index from vault contents (Phase 2).")(
     reindex_main

@@ -125,6 +125,7 @@ Domain 层零外部依赖。详见 [architecture.md](docs/architecture.md)。
 
 - `cshorts ingest --url <URL>` → 下载 + 抽音频 + ASR → stdout 单行 JSON
 - `cshorts write-note --payload <json>` → 写入 vault → stdout 单行 JSON
+- `cshorts run --url <URL>` → 端到端单命令（ingest → write-note，无 LLM）
 - `cshorts doctor` → 环境自检
 - `cshorts reindex` → 重建 JSONL 索引（Phase 2）
 

@@ -1,6 +1,6 @@
 """Stable ID, slug generation, and URL normalization.
 
-Layer: domain  |  Exports: slugify, normalize_url, url_hash.
+Layer: domain  |  Exports: slugify, folder_slug, normalize_url, url_hash, month_str.
 Pure logic; no I/O.
 """
 
@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import re
 import unicodedata
+from datetime import datetime
 from urllib.parse import parse_qs, urlencode, urlparse
 
 # Unicode block ranges for allowed non-ASCII characters in slugs
@@ -23,10 +24,11 @@ _HANGUL_END = 0xD7AF
 
 
 def _is_allowed_char(ch: str) -> bool:
+    """允许的字符: 字母/数字/中日韩文字/-/_."""
     code = ord(ch)
     return (
         ch.isalnum()
-        or ch in " #-_.&"
+        or ch in "-_"
         or _CJK_START <= code <= _CJK_END
         or _CJK_EXT_A_START <= code <= _CJK_EXT_A_END
         or _HIRAGANA_KATAKANA_START <= code <= _HIRAGANA_KATAKANA_END
@@ -34,39 +36,77 @@ def _is_allowed_char(ch: str) -> bool:
     )
 
 
-def slugify(title: str, *, max_length: int = 60) -> str:
-    """把视频标题转为文件名安全的 slug.
+def slugify(text: str, *, max_length: int = 60, fallback: str = "untitled") -> str:
+    """把任意文本转为文件系统安全的 slug.
+
+    规则:
+        - 保留: 中日韩文字、字母、数字、`-`、`_`
+        - 空格 → `_`
+        - 其他字符 → 删除
+        - 多个连续的 `_` 或 `-` 合并为一个
+        - 截断到 max_length (按字符)
+        - 空结果 → fallback
 
     Args:
-        title: 原始标题, 可包含中文, emoji, 空格.
-        max_length: 截断长度, 按字符算(非字节).
-
-    Returns:
-        小写, 连字符分隔的 slug; 保留中文但去掉 emoji 与特殊符号.
+        text: 原始文本.
+        max_length: 截断长度 (字符数, 非字节).
+        fallback: 空结果时的兜底值.
 
     Examples:
-        >>> slugify("Transformer 原理 #1")
-        'transformer-原理-1'
-        >>> slugify("hello  world!!", max_length=20)
-        'hello-world'
+        >>> slugify("Hello World")
+        'Hello_World'
+        >>> slugify("Top 10 - 'Best' tricks!")
+        'Top_10_-_Best_tricks'
+        >>> slugify("  ")
+        'untitled'
     """
     # 1. NFKC 归一化
-    text = unicodedata.normalize("NFKC", title)
-    # 2. 去掉控制字符和不合法的文件名字符
-    text = re.sub(r"[\x00-\x1f\x7f<>:\"/\\|?*]+", "", text)
-    # 3. 只保留允许的字符
-    text = "".join(ch for ch in text if _is_allowed_char(ch))
-    # 4. 连续空白 / 标点 -> 单连字符
-    text = re.sub(r"[\s\-_.#&]+", "-", text)
-    # 5. 去掉前后连字符
-    text = text.strip("-")
-    # 6. 截断
-    if len(text) > max_length:
-        text = text[:max_length].rsplit("-", 1)[0]
-    # 7. 统一小写(对 ASCII 部分), 但保留中文字符
-    text = text.lower()
-    # 8. 避免空 slug
-    return text or "untitled"
+    s = unicodedata.normalize("NFKC", text)
+    # 2. 空白先 → 单空格
+    s = re.sub(r"\s+", " ", s).strip()
+    # 3. 空格 → 下划线
+    s = s.replace(" ", "_")
+    # 4. 只保留允许的字符
+    s = "".join(ch for ch in s if _is_allowed_char(ch))
+    # 5. 合并连续的 _ 或 -
+    s = re.sub(r"_+", "_", s)
+    s = re.sub(r"-+", "-", s)
+    # 6. 去掉首尾 _ 和 -
+    s = s.strip("_-")
+    # 7. 截断
+    if len(s) > max_length:
+        s = s[:max_length].rstrip("_-")
+    return s or fallback
+
+
+def folder_slug(platform: str, author: str | None) -> str:
+    """生成 `{platform}_{author_slug}` 形式的文件夹名.
+
+    Args:
+        platform: 平台名 (douyin / bilibili / ...)
+        author: 作者名, None 时用 "unknown"
+
+    Examples:
+        >>> folder_slug("douyin", "Author")
+        'douyin_Author'
+        >>> folder_slug("bilibili", None)
+        'bilibili_unknown'
+        >>> folder_slug("youtube_shorts", "Some User!")
+        'youtube_shorts_Some_User'
+    """
+    author_part = slugify(author, fallback="unknown") if author else "unknown"
+    return f"{platform}_{author_part}"
+
+
+def month_str(dt: datetime) -> str:
+    """格式化为 YYYY-MM.
+
+    Examples:
+        >>> from datetime import datetime
+        >>> month_str(datetime(2026, 6, 4))
+        '2026-06'
+    """
+    return dt.strftime("%Y-%m")
 
 
 def normalize_url(url: str) -> str:
@@ -77,7 +117,6 @@ def normalize_url(url: str) -> str:
         'https://v.douyin.com/xxxxx/'
     """
     parsed = urlparse(url)
-    # 常见跟踪参数
     strip_keys = {
         "utm_source",
         "utm_medium",
@@ -96,7 +135,7 @@ def normalize_url(url: str) -> str:
 
 
 def url_hash(url: str) -> str:
-    """为 URL 生成短哈希(用于 JSONL 索引去重).
+    """为 URL 生成短哈希 (用于 JSONL 索引去重).
 
     Returns:
         16 字符的 hex SHA-256 前缀, 足够避免碰撞.

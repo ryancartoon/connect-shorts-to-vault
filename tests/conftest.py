@@ -11,13 +11,13 @@ from pathlib import Path
 import pytest
 from pydantic import SecretStr
 
-from connected_shorts.config import AsrConfig, Config, VaultConfig
+from connected_shorts.config import AsrConfig, Config, OutputConfig
 
 
 @pytest.fixture
 def config(tmp_path: Path) -> Config:
     return Config(
-        vault=VaultConfig(path=tmp_path / "vault"),
+        output=OutputConfig(dir=tmp_path / "output"),
         asr=AsrConfig(
             provider="dashscope_qwen", model="qwen3-asr-flash", api_key=SecretStr("sk-test")
         ),

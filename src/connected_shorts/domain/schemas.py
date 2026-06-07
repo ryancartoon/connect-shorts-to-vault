@@ -55,7 +55,7 @@ class RawDownload(BaseModel):
 
 class AudioFile(BaseModel):
     path: Path
-    format: Literal["m4a", "mp3", "wav"]
+    format: Literal["mp3", "m4a", "wav"]
     sample_rate_hz: int
     duration_seconds: float
 

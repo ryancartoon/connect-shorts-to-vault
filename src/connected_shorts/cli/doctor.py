@@ -67,7 +67,7 @@ def _check_config() -> CheckResult:
         return CheckResult(
             name="Config",
             ok=True,
-            detail=str(cfg.vault.path),
+            detail=str(cfg.output.dir),
         )
     except Exception as exc:
         return CheckResult(
@@ -78,11 +78,11 @@ def _check_config() -> CheckResult:
         )
 
 
-def _check_vault(cfg: Config) -> CheckResult:
-    path = cfg.vault.path
+def _check_output_dir(cfg: Config) -> CheckResult:
+    path = cfg.output.dir
     ok = path.exists() and path.is_dir()
     return CheckResult(
-        name="Vault",
+        name="Output dir",
         ok=ok,
         detail=str(path),
         fix_hint=f"mkdir -p {path}" if not ok else None,
@@ -142,7 +142,7 @@ def main(
     required.append(config_check)
 
     if cfg:
-        required.append(_check_vault(cfg))
+        required.append(_check_output_dir(cfg))
         required.append(_check_asr(cfg))
 
     for r in required + optional:
@@ -154,7 +154,7 @@ def main(
     if print_config and cfg:
         typer.echo("─" * 60)
         typer.echo("Resolved config (redacted):")
-        typer.echo(f"  vault.path = {cfg.vault.path}")
+        typer.echo(f"  output.dir = {cfg.output.dir}")
         typer.echo(f"  asr.provider = {cfg.asr.provider}")
         typer.echo(f"  asr.model = {cfg.asr.model}")
         typer.echo(f"  work_dir = {cfg.work_dir}")

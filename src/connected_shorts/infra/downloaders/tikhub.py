@@ -29,7 +29,8 @@ from connected_shorts.config import DownloaderConfig
 from connected_shorts.domain.ids import url_hash
 from connected_shorts.domain.protocols import Downloader
 from connected_shorts.domain.schemas import Platform, RawDownload, VideoMetadata
-from connected_shorts.errors import DownloaderError
+from connected_shorts.errors import DownloaderError, SecretsError
+from connected_shorts.infra.secrets.resolver import resolve_secret
 
 log = structlog.get_logger(__name__)
 
@@ -122,13 +123,19 @@ class TikHubDownloader(Downloader):
         self._cache_dir = self._resolve_cache_dir()
 
     def _resolve_api_key(self) -> str | None:
+        # 1. Direct env (matches official TikHub SDK convention)
         env_key = os.environ.get("TIKHUB_API_KEY")
         if env_key:
             return env_key
+        # 2. CSHORTS-namespaced env
         cshorts_key = os.environ.get("CSHORTS_TIKHUB_API_KEY")
         if cshorts_key:
             return cshorts_key
-        return None
+        # 3. secrets.env / Keychain / CMD resolution chain
+        try:
+            return resolve_secret("TIKHUB_API_KEY")
+        except SecretsError:
+            return None
 
     def _resolve_cache_dir(self) -> Path:
         if self._cfg and self._cfg.cache_dir:
@@ -234,7 +241,7 @@ class TikHubDownloader(Downloader):
         if not self._api_key:
             raise DownloaderError(
                 code="TIKHUB_API_KEY_MISSING",
-                message="TikHub API key not found. Set TIKHUB_API_KEY or CSHORTS_TIKHUB_API_KEY environment variable.",
+                message="TikHub API key not found. Set TIKHUB_API_KEY or CSHORTS_TIKHUB_API_KEY environment variable, or add it to secrets.env.",
                 context={"url": url},
             )
 

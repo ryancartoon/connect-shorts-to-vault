@@ -31,13 +31,26 @@ export CSHORTS_ASR__API_KEY=sk-xxxxxxxx
 # 4. Self-check
 uv run cshorts doctor
 
-# 5. Ingest something
+# 5. Ingest something (with LLM summarization by host Agent)
 uv run cshorts ingest --url "https://v.douyin.com/xxxxxx/"
+
+# Or, end-to-end without LLM (transcript as summary placeholder)
+uv run cshorts run --url "https://v.douyin.com/xxxxxx/"
 ```
+
+## Subcommands
+
+| Command | Description |
+|---|---|
+| `cshorts ingest` | Download + extract audio + ASR → JSON (for host Agent LLM processing) |
+| `cshorts write-note` | Write KnowledgeNote JSON → Markdown + index |
+| `cshorts run` | End-to-end single command (no LLM) |
+| `cshorts doctor` | Environment self-check |
+| `cshorts reindex` | Rebuild JSONL index (Phase 2) |
 
 ## Status
 
-Phase 1 (MVP) — skeleton only. See `Agent.md` §8 for the roadmap.
+Phase 1 (MVP) — complete. See `Agent.md` §8 for the roadmap.
 
 ## License
 

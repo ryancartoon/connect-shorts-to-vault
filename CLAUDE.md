@@ -48,11 +48,13 @@ connected-shorts/
 │   │   ├── main.py                   # cshorts - 根入口，挂载所有子命令
 │   │   ├── ingest.py                 # cshorts ingest - 下载+抽音频+ASR
 │   │   ├── write_note.py             # cshorts write-note - 写 Markdown
+│   │   ├── run.py                    # cshorts run - 端到端（无 LLM）
 │   │   ├── reindex.py                # cshorts reindex - 重建索引
 │   │   └── doctor.py                 # cshorts doctor - 环境自检
 │   ├── app/                          # Use Case 层（纯函数编排）
 │   │   ├── ingest_url.py             # 核心：URL 下载流转
-│   │   └── write_note.py             # 核心：笔记写入逻辑
+│   │   ├── write_note.py             # 核心：笔记写入逻辑
+│   │   └── run_url.py                # 核心：端到端流转（ingest → write-note）
 │   ├── domain/                       # 【核心】领域层（零外部依赖）
 │   │   ├── schemas.py                # Pydantic 模型定义
 │   │   ├── protocols.py              # 协议定义（结构子类型，非 ABC）

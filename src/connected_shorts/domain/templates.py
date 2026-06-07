@@ -1,8 +1,7 @@
 """Markdown template rendering.
 
-Layer: domain  |  Exports: render_note.
-Pure logic; wraps Jinja2 but keeps domain 层零外部依赖的约束
-(Jinja2 被 pyproject.toml 列为核心依赖, 视为已批准).
+Layer: domain  |  Exports: render_section, render_month_header.
+Pure logic; wraps Jinja2 (a core dependency).
 """
 
 from __future__ import annotations
@@ -24,23 +23,27 @@ def _default_env(template_dirs: list[Path]) -> Environment:
     )
 
 
-def render_note(
+def _fmt_dt(dt: Any) -> str:
+    if dt is None:
+        return "unknown"
+    return dt.isoformat() if hasattr(dt, "isoformat") else str(dt)
+
+
+def render_section(
     note: KnowledgeNote,
     *,
     template_name: str,
     template_dirs: list[Path],
-    extra_context: dict[str, Any] | None = None,
 ) -> str:
-    """把 KnowledgeNote 渲染为 Markdown 字符串.
+    """渲染一个视频的 markdown section (不含 cshorts marker, 由 month_writer 包).
 
     Args:
-        note: 结构化笔记数据.
-        template_name: 模板文件名(如 "note.md.j2").
+        note: 结构化笔记.
+        template_name: 模板文件名 (默认 "section.md.j2").
         template_dirs: 模板搜索路径列表.
-        extra_context: 额外注入模板的变量.
 
     Returns:
-        完整 Markdown 文本.
+        section markdown 文本.
     """
     env = _default_env(template_dirs)
     template = env.get_template(template_name)
@@ -54,10 +57,31 @@ def render_note(
         "auto_tags": note.auto_tags,
         "user_tags": note.user_tags,
         "related_notes": note.related_notes,
-        "ingested_at": note.ingested_at.isoformat(),
-        "ingested_date": note.ingested_at.date().isoformat(),
+        "published_at_display": _fmt_dt(note.source.published_at),
+        "ingested_at_display": _fmt_dt(note.ingested_at),
     }
-    if extra_context:
-        ctx.update(extra_context)
-
     return template.render(ctx)
+
+
+def render_month_header(
+    *,
+    platform: str,
+    author_display: str,
+    month: str,
+    template_name: str,
+    template_dirs: list[Path],
+) -> str:
+    """渲染月度文件的 header (文件首次创建时用).
+
+    Args:
+        platform: 平台名.
+        author_display: 显示用的作者名 (原始, 未 slug).
+        month: YYYY-MM 字符串.
+    """
+    env = _default_env(template_dirs)
+    template = env.get_template(template_name)
+    return template.render(
+        platform=platform,
+        author_display=author_display,
+        month=month,
+    )

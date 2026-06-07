@@ -5,21 +5,20 @@ Layer: domain (unit test).
 
 from __future__ import annotations
 
-from connected_shorts.domain.ids import normalize_url, slugify, url_hash
+from connected_shorts.domain.ids import folder_slug, month_str, normalize_url, slugify, url_hash
 
 
 class TestSlugify:
     def test_basic(self) -> None:
-        assert slugify("Hello World") == "hello-world"
+        assert slugify("Hello World") == "Hello_World"
 
     def test_chinese_characters_preserved(self) -> None:
         result = slugify("Transformer 原理 #1")
-        assert "原理" in result
-        assert "transformer" in result
+        assert result == "Transformer_原理_1"
 
     def test_emoji_removed(self) -> None:
         result = slugify("Hello 😀 World")
-        assert result == "hello-world"
+        assert result == "Hello_World"
 
     def test_max_length(self) -> None:
         result = slugify("a" * 100, max_length=20)
@@ -27,6 +26,41 @@ class TestSlugify:
 
     def test_empty_becomes_untitled(self) -> None:
         assert slugify("  ") == "untitled"
+
+    def test_parentheses_removed(self) -> None:
+        result = slugify("主力行为学（杨宁）")  # noqa: RUF001
+        assert result == "主力行为学杨宁"
+
+    def test_only_allowed_chars(self) -> None:
+        # All non-allowed chars removed; spaces → _; _ and - preserved
+        result = slugify("Top 10 - 'Best' tricks!")
+        assert result == "Top_10_-_Best_tricks"
+
+    def test_unicode_punctuation_removed(self) -> None:
+        result = slugify("明天，鲸落！")  # noqa: RUF001
+        assert result == "明天鲸落"
+
+    def test_dash_and_underscore_preserved(self) -> None:
+        assert slugify("hello-world_again") == "hello-world_again"
+
+
+class TestFolderSlug:
+    def test_basic(self) -> None:
+        assert folder_slug("douyin", "主力行为学（杨宁）") == "douyin_主力行为学杨宁"  # noqa: RUF001
+
+    def test_none_author(self) -> None:
+        assert folder_slug("bilibili", None) == "bilibili_unknown"
+
+    def test_special_chars_in_author(self) -> None:
+        assert folder_slug("youtube_shorts", "Some User!") == "youtube_shorts_Some_User"
+
+
+class TestMonthStr:
+    def test_iso_format(self) -> None:
+        from datetime import datetime
+
+        assert month_str(datetime(2026, 6, 4)) == "2026-06"
+        assert month_str(datetime(2024, 1, 15)) == "2024-01"
 
 
 class TestNormalizeUrl:

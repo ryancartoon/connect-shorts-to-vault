@@ -58,7 +58,22 @@ class TestTikHubDownloaderDownload:
         return TikHubDownloader(DownloaderConfig(cache_dir=tmp_path / "cache"))
 
     @pytest.mark.asyncio
-    async def test_download_no_api_key(self, tmp_path: Path) -> None:
+    async def test_download_no_api_key(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        from connected_shorts.errors import SecretsError
+
+        def _raise_secrets_error(key: str) -> str:
+            raise SecretsError(
+                code="MISSING_SECRET",
+                message=f"Secret not found: {key}",
+                context={"key": key},
+            )
+
+        monkeypatch.setattr(
+            "connected_shorts.infra.downloaders.tikhub.resolve_secret",
+            _raise_secrets_error,
+        )
         downloader = TikHubDownloader()
         with pytest.raises(DownloaderError) as exc_info:
             await downloader.download("https://www.tiktok.com/@user/video/123", tmp_path)

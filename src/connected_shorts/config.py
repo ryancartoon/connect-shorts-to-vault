@@ -70,12 +70,17 @@ class AsrConfig(BaseModel):
     retry: AsrRetryConfig = AsrRetryConfig()
 
 
-class VaultConfig(BaseModel):
-    path: Path
-    notes_subdir: str = "Shorts"
-    topics_subdir: str = "Topics"
-    template: str = "note.md.j2"
-    overwrite_policy: Literal["overwrite", "backup", "skip", "fail"] = "backup"
+class OutputConfig(BaseModel):
+    """Output directory: where Markdown notes and the index live.
+
+    No longer Obsidian-specific. Notes are organized as:
+        <dir>/<notes_subdir>/{platform}_{author}/{YYYY-MM}.md
+    """
+
+    dir: Path
+    notes_subdir: str = "Notes"
+    section_template: str = "section.md.j2"
+    month_template: str = "month.md.j2"
 
 
 class IndexConfig(BaseModel):
@@ -91,7 +96,7 @@ class Config(BaseSettings):
         extra="ignore",
     )
 
-    vault: VaultConfig
+    output: OutputConfig
     asr: AsrConfig = AsrConfig()
     audio: AudioConfig = AudioConfig()
     downloaders: dict[str, DownloaderConfig] = Field(default_factory=dict)

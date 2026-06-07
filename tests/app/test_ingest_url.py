@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 from pydantic import SecretStr
 
-from connected_shorts.config import AsrConfig, Config, VaultConfig
+from connected_shorts.config import AsrConfig, Config, OutputConfig
 from connected_shorts.domain.schemas import (
     AudioFile,
     RawDownload,
@@ -83,7 +83,7 @@ class FakeAsr:
 
 def _make_config(tmp_path: Path) -> Config:
     return Config(
-        vault=VaultConfig(path=tmp_path / "vault"),
+        output=OutputConfig(dir=tmp_path / "output"),
         asr=AsrConfig(
             provider="dashscope_qwen", model="qwen3-asr-flash", api_key=SecretStr("sk-test")
         ),
