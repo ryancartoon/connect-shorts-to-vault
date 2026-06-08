@@ -48,7 +48,7 @@ log_level = "INFO"
 [output]
 # Absolute path to the root directory for all generated notes.
 # Required. No sensible default.
-dir = "/Users/you/Documents/ObsidianVault"
+dir = "~/Documents/connected-short-vault"
 
 # Subdirectory inside the output dir where ingested notes are written.
 # Created automatically if missing.
@@ -147,6 +147,11 @@ container      = "mp3"          # mp3 (推荐) | wav | m4a
 cache_dir = "/Users/you/.cache/connected-shorts/downloads"
 timeout_seconds = 120
 
+# 视频下载重试：弱网 / CDN 切断时自动断点续传
+# [downloaders.tikhub.retry]
+# max_attempts = 5
+# backoff_seconds = 2
+
 [downloaders.douyin]
 # Path to jiji262/douyin-downloader executable.
 bin = "/Users/you/.local/bin/douyin-downloader"
@@ -162,14 +167,6 @@ extra_args = ["--no-watermark"]
 # [tikhub]
 # api_key = "..."   ← ❌ NEVER. Use secrets.env.
 
-[downloaders.tikhub]
-# cache_dir = "/home/ryan/.cache/connected-shorts/downloads"
-# timeout_seconds = 120
-
-# 视频下载重试：弱网 / CDN 切断时自动断点续传
-# [downloaders.tikhub.retry]
-# max_attempts = 5
-# backoff_seconds = 2
 
 [downloaders.ffmpeg]
 # Required for audio extraction. Install: `brew install ffmpeg`

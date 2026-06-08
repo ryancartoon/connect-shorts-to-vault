@@ -71,7 +71,6 @@ async def ingest_url(
     Returns:
         dict compatible with CLI stdout JSON schema.
     """
-    breakpoint()
     wd = work_dir or config.work_dir
     wd.mkdir(parents=True, exist_ok=True)
 
