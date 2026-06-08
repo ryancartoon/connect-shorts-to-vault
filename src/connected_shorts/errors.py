@@ -52,7 +52,3 @@ class AsrError(ConnectedShortsError):
 
 class StorageError(ConnectedShortsError):
     """Vault write / index update failure."""
-
-
-class SecretsError(ConnectedShortsError):
-    """API key / secret resolution failure."""

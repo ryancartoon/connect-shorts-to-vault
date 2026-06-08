@@ -10,12 +10,12 @@
 #      $EDITOR ~/.config/connected-shorts/config.toml
 #      uv run cshorts doctor                      # verify
 #
-#  Override location:
-#      export CSHORTS_CONFIG_PATH=/some/other/config.toml
+#  Override location (directory, not file):
+#      export CSHORTS_CONFIG_PATH=/some/other/config-dir
 #
 #  ⚠️  DO NOT put secrets here.
-#      API keys, cookies, tokens → secrets.env / Keychain / env vars.
-#      See examples/secrets.env.example.
+#      API keys, cookies, tokens → profile secrets.env or env vars.
+#      See docs/configuration.md §Secrets.
 #
 #  Override priority (high → low):
 #      CLI flags  >  CSHORTS_* env  >  ./.env  >  this file  >  code defaults
@@ -63,12 +63,10 @@ month_template = "month.md.j2"
 
 # ── ASR (speech-to-text) ─────────────────────────────────────────────────────
 #
-#  ASR is performed by THIS skill. API key resolution order:
+#  ASR is performed by THIS skill. API key resolution:
 #      1. env  CSHORTS_ASR__API_KEY
-#      2. env  CSHORTS_ASR_API_KEY_CMD        (shell cmd → stdout = key)
-#      3. macOS Keychain  service="connected-shorts" account="asr.<provider>"
-#      4. file ~/.config/connected-shorts/secrets.env
-#      5. error
+#      2. profile secrets.env (next to config.toml)
+#      3. error
 # ─────────────────────────────────────────────────────────────────────────────
 
 [asr]
@@ -144,9 +142,9 @@ container      = "mp3"          # mp3 (推荐) | wav | m4a
 # ─────────────────────────────────────────────────────────────────────────────
 
 [downloaders.tikhub]
-# Path to tikhub SDK API key.
-# Leave bin empty to let doctor.py install into vendor_dir.
-bin = ""
+# TikHub downloader binary is NOT used (API-based); this section is optional.
+# Cache dir for downloaded videos.
+cache_dir = "/Users/you/.cache/connected-shorts/downloads"
 timeout_seconds = 120
 
 [downloaders.douyin]
@@ -154,6 +152,24 @@ timeout_seconds = 120
 bin = "/Users/you/.local/bin/douyin-downloader"
 timeout_seconds = 120
 extra_args = ["--no-watermark"]
+
+# ── TikHub API key ───────────────────────────────────────────────────────────
+#
+#  ⚠️  NEVER write api_key here.  Load it from profile secrets.env:
+#      echo 'CSHORTS_TIKHUB__API_KEY=tk-xxx' >> $CSHORTS_CONFIG_PATH/secrets.env
+# ─────────────────────────────────────────────────────────────────────────────
+
+# [tikhub]
+# api_key = "..."   ← ❌ NEVER. Use secrets.env.
+
+[downloaders.tikhub]
+# cache_dir = "/home/ryan/.cache/connected-shorts/downloads"
+# timeout_seconds = 120
+
+# 视频下载重试：弱网 / CDN 切断时自动断点续传
+# [downloaders.tikhub.retry]
+# max_attempts = 5
+# backoff_seconds = 2
 
 [downloaders.ffmpeg]
 # Required for audio extraction. Install: `brew install ffmpeg`

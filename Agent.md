@@ -78,7 +78,6 @@ connected-shorts/
 │   │   ├── downloaders/           ← tikhub / douyin
 │   │   ├── audio/                 ← ffmpeg
 │   │   ├── asr/                   ← dashscope（默认）；扩展新 provider 继承 base.py 即可
-│   │   ├── secrets/               ← 密钥解析链
 │   │   ├── storage/               ← obsidian / index_jsonl
 │   │   └── process/               ← 子进程封装 + 重试
 │   ├── config.py                  ← pydantic-settings 统一入口

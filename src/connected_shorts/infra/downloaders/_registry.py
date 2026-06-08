@@ -21,7 +21,7 @@ def create_default_router(cfg: Config) -> Router:
         2. Douyin — dedicated Douyin CLI fallback.
     """
     downloaders: list[Downloader] = [
-        TikHubDownloader(cfg.downloaders.get("tikhub")),
+        TikHubDownloader(cfg.downloaders.get("tikhub"), cfg.tikhub.api_key),
         DouyinDownloader(cfg.downloaders.get("douyin")),
     ]
     return Router(downloaders)

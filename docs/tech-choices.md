@@ -19,7 +19,7 @@
 | 视频下载（多平台） | **TikHub-API-Python-SDK** | ≥2.1 | 一个 API 覆盖国内主流平台：douyin / bilibili / xhs / kuaishou / weibo | API 不可用时降级 |
 | 视频下载（抖音备选） | **jiji262/douyin-downloader** | 子进程 | TikHub fallback | 抖音改版严重时另寻替代 |
 | ASR — Dashscope | **dashscope SDK** | ≥1.20 | SDK 处理 OSS 上传；非 OpenAI 兼容 | 不换 |
-| Secrets 取数 | **stdlib `subprocess`** + macOS `security` | — | Keychain / 1Password CLI / pass 均走 `*_API_KEY_CMD` 接口 | 不换 |
+| Secrets 取数 | **pydantic-settings env_file** | — | profile 目录下的 secrets.env；环境变量直接覆盖 | 不换 |
 | TOML 解析 | **stdlib `tomllib`** | 3.11+ | Python 内置，无需 `tomli` | 不换 |
 | 音频抽取 | **ffmpeg** | 子进程 | 事实标准 | 不换 |
 | 测试 | **pytest + pytest-asyncio** | — | — | 不换 |

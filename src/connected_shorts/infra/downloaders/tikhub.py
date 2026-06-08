@@ -6,13 +6,12 @@ Implements domain.protocols.Downloader.
 Uses TikHub's hybrid_parsing.video_data endpoint to resolve video metadata
 and download URLs, then downloads the video file via HTTP.
 
-Requires TIKHUB_API_KEY environment variable or explicit api_key.
+Requires CSHORTS_TIKHUB__API_KEY in env or profile secrets.env.
 """
 
 from __future__ import annotations
 
 import json
-import os
 import re
 from datetime import datetime
 from pathlib import Path
@@ -20,7 +19,7 @@ from typing import Any
 
 import httpx
 import structlog
-from pydantic import HttpUrl
+from pydantic import HttpUrl, SecretStr
 from tikhub import AsyncTikHub
 from tikhub._errors import TikHubError
 from tikhub._version import __version__ as _tikhub_version
@@ -29,8 +28,8 @@ from connected_shorts.config import DownloaderConfig
 from connected_shorts.domain.ids import url_hash
 from connected_shorts.domain.protocols import Downloader
 from connected_shorts.domain.schemas import Platform, RawDownload, VideoMetadata
-from connected_shorts.errors import DownloaderError, SecretsError
-from connected_shorts.infra.secrets.resolver import resolve_secret
+from connected_shorts.errors import DownloaderError
+from connected_shorts.infra.process.retry import BackoffConfig, with_backoff
 
 log = structlog.get_logger(__name__)
 
@@ -120,26 +119,15 @@ def _parse_time(value: Any) -> datetime | None:
 class TikHubDownloader(Downloader):
     name = "tikhub"
 
-    def __init__(self, cfg: DownloaderConfig | None = None) -> None:
-        self._cfg = cfg
-        self._api_key = self._resolve_api_key()
-        self._timeout = (cfg.timeout_seconds if cfg else None) or 120
+    def __init__(
+        self,
+        downloader_cfg: DownloaderConfig | None = None,
+        api_key: SecretStr | None = None,
+    ) -> None:
+        self._cfg = downloader_cfg
+        self._api_key = api_key
+        self._timeout = (downloader_cfg.timeout_seconds if downloader_cfg else None) or 120
         self._cache_dir = self._resolve_cache_dir()
-
-    def _resolve_api_key(self) -> str | None:
-        # 1. Direct env (matches official TikHub SDK convention)
-        env_key = os.environ.get("TIKHUB_API_KEY")
-        if env_key:
-            return env_key
-        # 2. CSHORTS-namespaced env
-        cshorts_key = os.environ.get("CSHORTS_TIKHUB_API_KEY")
-        if cshorts_key:
-            return cshorts_key
-        # 3. secrets.env / Keychain / CMD resolution chain
-        try:
-            return resolve_secret("TIKHUB_API_KEY")
-        except SecretsError:
-            return None
 
     def _resolve_cache_dir(self) -> Path:
         if self._cfg and self._cfg.cache_dir:
@@ -245,7 +233,7 @@ class TikHubDownloader(Downloader):
         if not self._api_key:
             raise DownloaderError(
                 code="TIKHUB_API_KEY_MISSING",
-                message="TikHub API key not found. Set TIKHUB_API_KEY or CSHORTS_TIKHUB_API_KEY environment variable, or add it to secrets.env.",
+                message="TikHub API key not found. Set CSHORTS_TIKHUB__API_KEY environment variable or add it to secrets.env.",
                 context={"url": url},
             )
 
@@ -256,8 +244,9 @@ class TikHubDownloader(Downloader):
 
         log.info("tikhub.download.start", url=url)
 
+        raw_key = self._api_key.get_secret_value()
         try:
-            async with AsyncTikHub(api_key=self._api_key) as client:
+            async with AsyncTikHub(api_key=raw_key) as client:
                 response = await client.hybrid_parsing.video_data(url=url)
         except TikHubError as exc:
             raise DownloaderError(
@@ -333,17 +322,64 @@ class TikHubDownloader(Downloader):
         )
 
     async def _download_video(self, video_url: str, out_dir: Path) -> Path:
-        """Download video from URL to out_dir."""
+        """Download video from URL to out_dir with streaming + retry."""
         ext = self._guess_extension(video_url)
         video_path = out_dir / f"video{ext}"
-
         timeout = httpx.Timeout(self._timeout, connect=30.0)
-        try:
+
+        async def _do_download() -> Path:
+            existing_size = video_path.stat().st_size if video_path.exists() else 0
+            headers: dict[str, str] = {}
+            mode = "wb"
+
+            if existing_size > 0:
+                headers["Range"] = f"bytes={existing_size}-"
+                mode = "ab"
+                log.info(
+                    "tikhub.video.download.resume",
+                    url=video_url,
+                    path=str(video_path),
+                    resume_from=existing_size,
+                )
+
             async with httpx.AsyncClient(timeout=timeout, follow_redirects=True) as http:
                 log.info("tikhub.video.download.start", url=video_url, path=str(video_path))
-                response = await http.get(video_url)
-                response.raise_for_status()
-                video_path.write_bytes(response.content)
+                async with http.stream("GET", video_url, headers=headers) as response:
+                    http_partial_content = 206
+                    http_ok = 200
+                    if existing_size > 0 and response.status_code == http_partial_content:
+                        log.info(
+                            "tikhub.video.download.resuming",
+                            url=video_url,
+                            resume_from=existing_size,
+                        )
+                    elif existing_size > 0 and response.status_code == http_ok:
+                        log.warning(
+                            "tikhub.video.download.range_ignored",
+                            url=video_url,
+                            message="Server ignored Range header, restarting download",
+                        )
+                        existing_size = 0
+                        mode = "wb"
+                        with video_path.open("wb") as f:
+                            pass  # truncate
+                    response.raise_for_status()
+                    with video_path.open(mode) as f:
+                        async for chunk in response.aiter_bytes():
+                            f.write(chunk)
+            return video_path
+
+        retry_cfg = BackoffConfig(
+            max_attempts=(self._cfg.retry.max_attempts if self._cfg else 3),
+            base_seconds=(self._cfg.retry.backoff_seconds if self._cfg else 2.0),
+        )
+
+        try:
+            return await with_backoff(
+                _do_download,
+                should_retry=lambda exc: isinstance(exc, httpx.RequestError),
+                config=retry_cfg,
+            )
         except httpx.HTTPStatusError as exc:
             raise DownloaderError(
                 code="TIKHUB_VIDEO_DOWNLOAD_HTTP_ERROR",
@@ -353,11 +389,9 @@ class TikHubDownloader(Downloader):
         except httpx.RequestError as exc:
             raise DownloaderError(
                 code="TIKHUB_VIDEO_DOWNLOAD_ERROR",
-                message=f"Network error downloading video: {exc}",
+                message=f"Network error downloading video after retries: {exc}",
                 context={"url": video_url, "error": str(exc)},
             ) from exc
-
-        return video_path
 
     @staticmethod
     def _guess_extension(url: str) -> str:

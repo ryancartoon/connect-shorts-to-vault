@@ -74,9 +74,6 @@ connected-shorts/
 │       ├── asr/                      # ASR 提供者
 │       │   ├── base.py               # ASR 基类（含重试 + structured logging）
 │       │   └── dashscope_qwen.py     # 阿里 Dashscope Qwen（官方 SDK）
-│       ├── secrets/                  # 密钥解析
-│       │   ├── resolver.py           # 密钥解析链
-│       │   └── keychain.py           # macOS Keychain 封装
 │       ├── storage/                  # 存储实现
 │       │   ├── obsidian.py           # Obsidian Vault 写入
 │       │   └── index_jsonl.py        # JSONL 索引实现
@@ -117,7 +114,7 @@ connected-shorts/
 2. **Protocol 而非 ABC**: 使用 `@runtime_checkable` Protocol，测试时轻松造 Fake
 
 3. **配置分离**:
-   - Secrets: 环境变量 → _CMD → Keychain → secrets.env
+    - Secrets: 环境变量 → profile secrets.env（pydantic-settings 统一加载）
    - 用户偏好: `~/.config/connected-shorts/config.toml`
    - 出厂默认: 代码默认值
 
@@ -230,7 +227,7 @@ log.info("ingest.download.start", url=url, downloader=downloader.name)
 2. **不要把配置写死**——用 config.py + pydantic-settings
 3. **不要在 Domain 层加 I/O**——保持纯逻辑，可测试
 4. **不要破坏 CLI 契约**——`cshorts ingest` / `cshorts write-note` 的 JSON 输出格式稳定是 host Agent 集成的关键
-5. **不要提交 secrets**——密钥永远走环境变量/Keychain，config.toml 只存非敏感配置
+5. **不要提交 secrets**——密钥永远走环境变量/profile secrets.env，config.toml 只存非敏感配置
 
 ## 新功能开发流程
 

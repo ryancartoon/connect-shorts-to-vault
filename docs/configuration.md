@@ -12,54 +12,44 @@ connected-shorts 是一个 **host-agnostic CLI Tool**。配置系统支持任何
 
 | 类别 | 内容举例 | 推荐来源 | 是否进 Git |
 |---|---|---|---|
-| **A. Secrets**（密钥） | ASR API key、TikHub API key | 环境变量 / Keychain | ❌ 绝不 |
+| **A. Secrets**（密钥） | ASR API key、TikHub API key | 环境变量 / profile secrets.env | ❌ 绝不 |
 | **B. User Preferences**（用户偏好） | Vault 路径、模板选择、ASR provider | `config.toml` | ❌ 不进项目仓库 |
 | **C. Defaults**（出厂默认） | 重试次数、子进程超时基线 | 代码里的 `Config` 默认值 | ✅ 进 |
 
 ## 配置加载顺序（按优先级，高 → 低覆盖）
 
-### 配置项（pydantic-settings 管）
-
 ```
 1. CLI 显式参数         （--vault, --config 等，最高优先级）
 2. 环境变量             CSHORTS_*                        （host 注入接口）
-3. env_file             ./.env  +  ./secrets.env          （开发场景）
-4. TOML 文件，按顺序：
-     a. $CSHORTS_CONFIG_PATH 指定文件                    （显式覆盖）
+3. CWD 下 dotenv       ./.env  +  ./secrets.env          （开发临时覆盖）
+4. Profile secrets.env  $CSHORTS_CONFIG_PATH/secrets.env   （profile-aware）
+5. TOML 文件，按顺序：
+     a. $CSHORTS_CONFIG_PATH/config.toml                 （显式 profile 目录）
      b. ./config.toml  +  向上递归至 .git 目录            （项目级）
      c. $XDG_CONFIG_HOME/connected-shorts/config.toml    （用户级，默认 ~/.config/...）
-5. pydantic Field 默认值                               （代码内保底）
+6. pydantic Field 默认值                               （代码内保底）
 ```
 
 **说明**：
-- `env_file` 同时读取 `.env` 和 `secrets.env`（项目根），后者作为 development fallback
+- `CSHORTS_CONFIG_PATH` 现在指向**目录**而非文件。目录内约定包含 `config.toml` + `secrets.env`。
+- Profile 切换示例：
+  ```bash
+  # Dev
+  export CSHORTS_CONFIG_PATH=$PWD/.local/config
+  # Prod（默认走 XDG）
+  unset CSHORTS_CONFIG_PATH
+  ```
+- `env_file`（CWD 下的 `.env` / `secrets.env`）优先级高于 profile 的 `secrets.env`，便于开发时临时覆盖。
 - `XDG_CONFIG_HOME` 未设置时默认为 `~/.config`
-- 项目级 TOML 查找从 CWD 向上递归至 `.git` 边界，任何子项目都能用根目录的 `config.toml`
-
-### Secrets（SecretResolver 管，仅 SecretStr 字段触发）
-
-```
-1. 直接环境变量    CSHORTS_<NAME>                        （host 注入首选）
-2. CMD 环境变量    CSHORTS_<NAME>_CMD                     （接 1Password / pass / op）
-3. OS Keychain     service="connected-shorts"             （桌面用户首选）
-4. secrets.env 文件：
-     a. ./secrets.env                                    （项目根，开发用）
-     b. $XDG_CONFIG_HOME/connected-shorts/secrets.env     （用户级）
-5. → SecretsError(code="MISSING_SECRET")
-```
-
-**注意**：Secrets **绝不**写进 `config.toml`。env_file 里的 `.env` / `secrets.env` 不被视为 secrets 专用——它们只是 dotenv 文件。pydantic-settings 会加载其中所有 `CSHORTS_*` 字段。
+- 项目级 TOML 查找从 CWD 向上递归至 `.git` 边界
 
 ## Secrets：API Key 的存放（强制规范）
 
-按以下顺序解析 API key（ASR、TikHub 等密钥同理）：
+Secrets **只走两条渠道**，概念简单：
 
 ```
-1. 环境变量  CSHORTS_ASR__API_KEY           （任何 host 拉起子进程时注入，首选）
-2. 环境变量  CSHORTS_ASR_API_KEY_CMD       （指向一条 shell 命令，stdout 即 key）
-3. macOS Keychain  service="connected-shorts", account="asr"
-4. 文件      $XDG_CONFIG_HOME/connected-shorts/secrets.env   （chmod 600，gitignore）
-5. ❌ 没有就报错；绝不静默
+1. 环境变量   CSHORTS_*            （任何 host 拉起子进程时注入，首选）
+2. secrets.env（跟随 profile 目录）  （本地开发用，gitignore）
 ```
 
 **严禁**：
@@ -68,23 +58,25 @@ connected-shorts 是一个 **host-agnostic CLI Tool**。配置系统支持任何
 - ❌ 把 key 打进任何日志（`structlog` 处理器统一脱敏 `*_key`/`*_token` 字段）
 - ❌ 把 key 写进 `RawDownload.downloader` 或任何 stdout JSON
 
-**推荐**：用 macOS Keychain，一次设置永久生效，且 Git 永远碰不到。
+**Profile 目录示例**：
 
-```bash
-# 一次性写入
-security add-generic-password \
-  -s "connected-shorts" \
-  -a "asr.dashscope" \
-  -w "sk-xxxxxxxx"
+```
+# Dev
+.local/config/
+├── config.toml
+└── secrets.env        # chmod 600
 
-# 程序内取（由 infra/secrets/keychain.py 封装）
-security find-generic-password -s "connected-shorts" -a "asr.dashscope" -w
+# Prod（默认 XDG）
+~/.config/connected-shorts/
+├── config.toml
+└── secrets.env
 ```
 
-`CSHORTS_ASR_API_KEY_CMD` 的用法举例（更通用，兼容 1Password CLI、`pass` 等）：
+`secrets.env` 内容示例：
 
 ```bash
-export CSHORTS_ASR_API_KEY_CMD='op read "op://Personal/OpenAI/api_key"'
+CSHORTS_ASR__API_KEY=sk-xxxxxxxx
+CSHORTS_TIKHUB__API_KEY=tk-xxxxxxxx
 ```
 
 ## 第三方下载器路径解析
@@ -138,12 +130,17 @@ from typing import Literal
 from pydantic import BaseModel, Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict, TomlConfigSettingsSource
 
+class DownloaderRetryConfig(BaseModel):
+    max_attempts: int = 3
+    backoff_seconds: int = 2
+
 class DownloaderConfig(BaseModel):
     bin: Path | None = None
     vendor_dir: Path | None = None
     timeout_seconds: int = 120
     extra_args: list[str] = Field(default_factory=list)
     cache_dir: Path | None = None
+    retry: DownloaderRetryConfig = DownloaderRetryConfig()
 
 class AsrRetryConfig(BaseModel):
     max_attempts: int = 3
@@ -151,11 +148,15 @@ class AsrRetryConfig(BaseModel):
 
 class AudioConfig(BaseModel):
     """Audio extraction parameters tuned for ASR (not music)."""
-    sample_rate_hz: int = 16000   # ASR optimal; Whisper downsamples to 16k internally
-    bitrate: str = "32k"          # speech-quality
-    channels: int = 1             # mono
-    codec: str = "libmp3lame"     # mp3 ensures broadest ASR compat (Dashscope rejects m4a/aac)
+    sample_rate_hz: int = 16000
+    bitrate: str = "32k"
+    channels: int = 1
+    codec: str = "libmp3lame"
     container: Literal["mp3", "wav", "m4a"] = "mp3"
+
+class TikHubConfig(BaseModel):
+    """TikHub API key — set via env var CSHORTS_TIKHUB__API_KEY."""
+    api_key: SecretStr | None = None
 
 class AsrConfig(BaseModel):
     provider: Literal["dashscope_qwen", "local_whisper"] = "dashscope_qwen"
@@ -191,6 +192,7 @@ class Config(BaseSettings):
     asr: AsrConfig = AsrConfig()
     audio: AudioConfig = AudioConfig()
     downloaders: dict[str, DownloaderConfig] = Field(default_factory=dict)
+    tikhub: TikHubConfig = TikHubConfig()
     index: IndexConfig = IndexConfig()
     work_dir: Path = Path("/tmp/connected-shorts")
     log_dir: Path = Path("~/.local/share/connected-shorts/logs")
@@ -231,13 +233,29 @@ max_audio_mb = 25
 cache_dir = "/home/ryan/.cache/connected-shorts/downloads"
 timeout_seconds = 120
 
+# 视频下载重试：弱网 / CDN 切断时自动断点续传
+[downloaders.tikhub.retry]
+max_attempts = 5
+backoff_seconds = 2
+
+# TikHub API key is loaded from secrets.env (profile-aware) or env var.
+# Do NOT write it here.
+# [tikhub]
+# api_key = "..."   ← ❌ NEVER
+
 [downloaders.douyin]
 bin = "/Users/ryan/.local/bin/douyin-downloader"
 timeout_seconds = 120
 extra_args = ["--no-watermark"]
 ```
 
-**项目级开发用 `.env`（gitignore）**
+**Profile 目录 `secrets.env` 示例**：
+
+```bash
+# ~/.config/connected-shorts/secrets.env  (chmod 600)
+CSHORTS_ASR__API_KEY=sk-xxxxxxxx
+CSHORTS_TIKHUB__API_KEY=tk-xxxxxxxx
+```
 
 ```bash
 CSHORTS_VAULT__PATH=/Users/ryan/Documents/ObsidianVault-Test
@@ -250,10 +268,10 @@ CSHORTS_LOG_LEVEL=DEBUG
 ```
 $ uv run python scripts/doctor.py
 
-Connected-Shorts Doctor
+Connected-Shorts Doctor (v0.1.0)
 ─────────────────────────────────────────────────
 ✓ Python 3.12.4
-✓ Config loaded     ~/.config/connected-shorts/config.toml
+✓ Config dir        ~/.config/connected-shorts
 ✓ Vault writable    /Users/ryan/Documents/ObsidianVault
 ✓ Work dir          /tmp/connected-shorts
 ✓ ffmpeg            /opt/homebrew/bin/ffmpeg (6.1.1)
